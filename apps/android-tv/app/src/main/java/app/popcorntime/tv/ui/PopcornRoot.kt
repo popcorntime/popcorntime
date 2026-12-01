@@ -25,6 +25,7 @@ import androidx.tv.material3.MaterialTheme
 import app.popcorntime.tv.AppGraph
 import app.popcorntime.tv.R
 import android.net.Uri
+import app.popcorntime.tv.channels.DeepLinks
 import app.popcorntime.tv.auth.Session
 import app.popcorntime.tv.data.model.Trailer
 import app.popcorntime.tv.data.model.VideoSource
@@ -47,7 +48,7 @@ import app.popcorntime.tv.ui.settings.SettingsViewModel
  * to anyone, while search, details, and favorites need an account and show a prompt.
  */
 @Composable
-fun PopcornRoot(graph: AppGraph) {
+fun PopcornRoot(graph: AppGraph, deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         graph.tokenStore.load()
@@ -64,20 +65,30 @@ fun PopcornRoot(graph: AppGraph) {
             // Desktop's first-run screens come before anything else, account or not.
             LaunchOnboarding(onDone = { scope.launch { graph.settings.update { it.copy(onboardingComplete = true) } } })
         } else {
-            MainNav(graph, signedIn = current is Session.SignedIn)
+            MainNav(graph, signedIn = current is Session.SignedIn, deepLink = deepLink, onDeepLinkHandled = onDeepLinkHandled)
         }
     }
 }
 
 @Composable
-private fun MainNav(graph: AppGraph, signedIn: Boolean) {
+private fun MainNav(graph: AppGraph, signedIn: Boolean, deepLink: Uri?, onDeepLinkHandled: () -> Unit) {
     val nav = rememberNavController()
     LaunchedEffect(signedIn) {
         // Interface language follows the account, or the guest's choice: now, then after each change.
         graph.applyLanguage(graph.preferences.current().language)
-        graph.preferences.updates.collect { graph.applyLanguage(it.language) }
+        graph.preferences.updates.collect {
+            graph.applyLanguage(it.language)
+            graph.syncChannels() // The home screen row follows the country too.
+        }
     }
     val signIn = { nav.navigate(LOGIN) { launchSingleTop = true } }
+    LaunchedEffect(deepLink) {
+        // Select on a program in the home screen channel opens its details.
+        if (deepLink != null) {
+            DeepLinks.detailsId(deepLink)?.let { nav.navigate("details/$it") }
+            onDeepLinkHandled()
+        }
+    }
     LaunchedEffect(signedIn) {
         // A new account goes through desktop's account onboarding once.
         if (signedIn && !graph.preferences.accountHasPreferences()) {
@@ -120,7 +131,11 @@ private fun MainNav(graph: AppGraph, signedIn: Boolean) {
                 SignInPrompt(stringResource(R.string.guest_details), onSignIn = signIn)
             } else {
                 val id = entry.arguments?.getInt("id") ?: 0
-                val vm: DetailsViewModel = viewModel(key = "details-$id") { DetailsViewModel(id, graph.catalog, graph.preferences) }
+                val vm: DetailsViewModel = viewModel(key = "details-$id") {
+                    DetailsViewModel(id, graph.catalog, graph.preferences, onReacted = { title, liked ->
+                        runCatching { graph.homeChannels.setOnWatchlist(title, liked) }
+                    })
+                }
                 DetailsScreen(
                     vm = vm,
                     onTrailer = { t -> nav.navigate("trailer/${t.source.name}/${Uri.encode(t.videoId)}") },

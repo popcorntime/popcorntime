@@ -77,6 +77,10 @@ The app follows desktop's onboarding. First run shows the welcome screen, the na
 
 Analytics works like desktop's: PostHog, off until the person turns it on in Settings, with no session recording. It needs `-Ppopcorntime.posthogKey=<key>` at build time; without a key, the setting is hidden.
 
+## Home Screen Channel
+
+On Android TV and Google TV, the app adds a **Popcorn Time** row to the TV's home screen with the top movies and shows, refreshed every 6 hours and after a country change (`channels/`). It works without an account, since the home rows are public. Selecting a program opens its details through `popcorntime://details/{id}`. Liked titles go on the system's Watch Next watchlist.
+
 ## App Language
 
 The interface follows the account language set in Settings, as on desktop, through AndroidX per-app languages. On Android 13 and up, the language also shows in the system's app language setting.

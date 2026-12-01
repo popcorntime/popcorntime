@@ -6,6 +6,7 @@ import app.popcorntime.tv.auth.FakeOAuthApi
 import app.popcorntime.tv.auth.InMemoryTokenStore
 import app.popcorntime.tv.auth.LoopbackReceiver
 import app.popcorntime.tv.analytics.Analytics
+import app.popcorntime.tv.channels.HomeChannels
 import app.popcorntime.tv.data.api.LinkResolver
 import app.popcorntime.tv.settings.AppSettings
 import app.popcorntime.tv.settings.InMemorySettingsStore
@@ -56,6 +57,11 @@ class FakeGraph(
     override val links = LinkResolver { "https://www.netflix.com/title/80117470" }
     override val settings = InMemorySettingsStore(AppSettings(onboardingComplete = onboarded, tosAccepted = onboarded))
     override val analytics = FakeAnalytics()
+    override val homeChannels = FakeHomeChannels()
+    var channelSyncs = 0
+    override fun syncChannels() {
+        channelSyncs++
+    }
     override val clientId = "test-client"
 
     val languages = mutableListOf<String>()
@@ -77,5 +83,16 @@ class FakeAnalytics(override val available: Boolean = true) : Analytics {
     }
     override fun screen(name: String) {
         screens += name
+    }
+}
+
+class FakeHomeChannels : HomeChannels {
+    val published = mutableListOf<List<Title>>()
+    val watchlist = mutableSetOf<Int>()
+    override fun publish(titles: List<Title>) {
+        published += titles
+    }
+    override fun setOnWatchlist(title: Title, onList: Boolean) {
+        if (onList) watchlist += title.id else watchlist -= title.id
     }
 }

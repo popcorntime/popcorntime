@@ -7,6 +7,9 @@ import app.popcorntime.tv.analytics.Analytics
 import app.popcorntime.tv.analytics.NoAnalytics
 import app.popcorntime.tv.analytics.PostHogAnalytics
 import app.popcorntime.tv.auth.AuthInterceptor
+import app.popcorntime.tv.channels.ChannelSync
+import app.popcorntime.tv.channels.HomeChannels
+import app.popcorntime.tv.channels.TvHomeChannels
 import app.popcorntime.tv.auth.DeviceCodeFlow
 import app.popcorntime.tv.auth.EncryptedTokenStore
 import app.popcorntime.tv.auth.HydraOAuthApi
@@ -89,6 +92,11 @@ class AppContainer(private val context: Context) : AppGraph {
     override val settings: SettingsStore = DataStoreSettingsStore(context)
     override val analytics: Analytics =
         if (BuildConfig.POSTHOG_KEY.isEmpty()) NoAnalytics else PostHogAnalytics(context, BuildConfig.POSTHOG_KEY, BuildConfig.POSTHOG_HOST)
+    override val homeChannels: HomeChannels = TvHomeChannels(context)
+
+    override fun syncChannels() {
+        runCatching { ChannelSync.syncNow(context) }
+    }
 
     private companion object {
         const val USER_AGENT = "popcorntime-android-tv/" + BuildConfig.VERSION_NAME

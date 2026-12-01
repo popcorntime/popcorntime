@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.popcorntime.tv.data.model.MediaDetails
 import app.popcorntime.tv.data.model.Reaction
+import app.popcorntime.tv.data.model.Title
 import app.popcorntime.tv.data.repo.Catalog
 import app.popcorntime.tv.data.repo.PrefsSource
 import kotlinx.coroutines.CancellationException
@@ -26,6 +27,8 @@ class DetailsViewModel(
     private val id: Int,
     private val catalog: Catalog,
     private val prefs: PrefsSource,
+    /** After a reaction saves: liked titles go on the TV's Watch Next watchlist. */
+    private val onReacted: (Title, liked: Boolean) -> Unit = { _, _ -> },
 ) : ViewModel() {
     private val _state = MutableStateFlow<DetailsUiState>(DetailsUiState.Loading)
     val state: StateFlow<DetailsUiState> = _state
@@ -57,6 +60,8 @@ class DetailsViewModel(
         viewModelScope.launch {
             try {
                 catalog.setReaction(id, after)
+                val d = content.details
+                onReacted(Title(d.id, d.kind, d.title, d.year, d.poster, d.backdrop, d.overview), after == Reaction.LIKE)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

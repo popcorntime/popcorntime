@@ -1,6 +1,7 @@
 package app.popcorntime.tv
 
 import app.popcorntime.tv.auth.DeviceCodeFlow
+import app.popcorntime.tv.channels.HomeChannels
 import app.popcorntime.tv.auth.LoopbackReceiver
 import app.popcorntime.tv.auth.OAuthApi
 import app.popcorntime.tv.auth.SessionManager
@@ -23,6 +24,10 @@ interface AppGraph {
     val links: LinkResolver
     val settings: SettingsStore
     val analytics: Analytics
+    val homeChannels: HomeChannels
+
+    /** Refreshes the home screen channel, after the country or language changes. */
+    fun syncChannels()
 
     /** Client ID for the login page. */
     val clientId: String
