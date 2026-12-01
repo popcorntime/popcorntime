@@ -9,12 +9,17 @@ on:
       - ".github/workflows/test-android.yaml"
       - "apps/android-tv/**"
       - "crates/popcorntime-graphql-client/gql/schema.graphql"
+      - "crates/popcorntime-tauri/dictionaries/**"
+      - "packages/popcorntime-i18n/locales.ts"
   pull_request:
     paths:
       - ".github/workflows/test-android.yaml"
       - "apps/android-tv/**"
       # Apollo generates code from the shared schema, so an API change can break the TV build.
       - "crates/popcorntime-graphql-client/gql/schema.graphql"
+      # TV strings and the country list are generated from these.
+      - "crates/popcorntime-tauri/dictionaries/**"
+      - "packages/popcorntime-i18n/locales.ts"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -34,6 +39,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
+      - name: generated strings are up to date
+        run: python3 scripts/import_desktop_strings.py --check
       - name: lint, test, build
         run: ./gradlew lint testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v4

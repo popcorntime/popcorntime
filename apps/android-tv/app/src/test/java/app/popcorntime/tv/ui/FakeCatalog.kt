@@ -9,10 +9,27 @@ import app.popcorntime.tv.data.model.Title
 import app.popcorntime.tv.data.repo.Catalog
 import app.popcorntime.tv.data.repo.PrefsSource
 import app.popcorntime.tv.data.repo.UserPrefs
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 
 fun title(id: Int) = Title(id, MediaKind.MOVIE, "Title $id", 2024, null, null, null)
 
-val testPrefs = PrefsSource { UserPrefs("US", "en") }
+class FakePrefs(var prefs: UserPrefs = UserPrefs("US", "en")) : PrefsSource {
+    val saved = mutableListOf<UserPrefs>()
+    var fails = false
+    private val _updates = MutableSharedFlow<UserPrefs>(extraBufferCapacity = 8)
+    override val updates: SharedFlow<UserPrefs> = _updates
+    override suspend fun current() = prefs
+    override suspend fun update(prefs: UserPrefs): UserPrefs {
+        if (fails) error("offline")
+        saved += prefs
+        this.prefs = prefs
+        _updates.tryEmit(prefs)
+        return prefs
+    }
+}
+
+val testPrefs = FakePrefs()
 
 class FakeCatalog : Catalog {
     data class SearchCall(val query: String, val after: String?)

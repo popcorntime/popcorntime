@@ -77,6 +77,9 @@ android {
         abortOnError = true
         warningsAsErrors = false
         disable += "GradleDependency"
+        // Strings from the desktop dictionaries are translated; TV-only strings are English
+        // until they're added to the dictionaries, and fall back to English meanwhile.
+        disable += "MissingTranslation"
     }
 }
 

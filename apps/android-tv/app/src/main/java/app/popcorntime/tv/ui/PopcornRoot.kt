@@ -26,6 +26,8 @@ import app.popcorntime.tv.ui.login.LoginViewModel
 import app.popcorntime.tv.ui.search.SearchScreen
 import app.popcorntime.tv.ui.search.SearchViewModel
 import app.popcorntime.tv.ui.settings.SettingsScreen
+import app.popcorntime.tv.ui.settings.SettingsViewModel
+import app.popcorntime.tv.i18n.DesktopStrings
 
 /** Shows login while signed out, and the main app once tokens exist. */
 @Composable
@@ -67,6 +69,11 @@ private fun MainNav(container: AppContainer) {
             val vm: DetailsViewModel = viewModel { DetailsViewModel(id, container.catalog, container.preferences) }
             DetailsScreen(vm)
         }
-        composable("settings") { SettingsScreen(container.sessionManager) }
+        composable("settings") {
+            val vm: SettingsViewModel = viewModel {
+                SettingsViewModel(container.preferences, container.providers, DesktopStrings.countries)
+            }
+            SettingsScreen(vm, container.sessionManager)
+        }
     }
 }

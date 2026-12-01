@@ -21,6 +21,8 @@ class HomeViewModel(private val catalog: Catalog, private val prefs: PrefsSource
 
     init {
         load()
+        // A new country or language in settings changes every row.
+        viewModelScope.launch { prefs.updates.collect { load() } }
     }
 
     fun load() {

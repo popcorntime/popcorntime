@@ -45,6 +45,7 @@ import app.popcorntime.tv.data.model.MediaDetails
 import app.popcorntime.tv.data.model.Reaction
 import app.popcorntime.tv.data.model.VideoSource
 import app.popcorntime.tv.data.model.WatchOption
+import app.popcorntime.tv.i18n.DesktopStrings
 import app.popcorntime.tv.ui.common.openUrl
 import app.popcorntime.tv.ui.components.Backdrop
 import app.popcorntime.tv.ui.theme.Safe
@@ -118,7 +119,8 @@ private fun Header(d: MediaDetails) {
     Column(Modifier.widthIn(max = 640.dp).padding(top = 96.dp)) {
         Text(d.title, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
-        val meta = listOfNotNull(d.year?.toString(), d.runtime?.let(::formatRuntime)) + d.genres.take(3).map(::genreLabel)
+        val genres = d.genres.take(3).map { raw -> DesktopStrings.genre(raw)?.let { stringResource(it) } ?: genreLabel(raw) }
+        val meta = listOfNotNull(d.year?.toString(), d.runtime?.let(::formatRuntime)) + genres
         if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
         d.tagline?.takeIf { it.isNotBlank() }?.let {
             Spacer(Modifier.height(12.dp))
@@ -164,7 +166,8 @@ private fun WatchOptions(options: List<WatchOption>, onOpen: (WatchOption) -> Un
                             Text(option.providerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (option.priceTypes.isNotEmpty()) {
                                 Text(
-                                    option.priceTypes.joinToString(", ") { priceLabel(it) },
+                                    option.priceTypes.map { raw -> DesktopStrings.priceType(raw)?.let { stringResource(it) } ?: priceLabel(raw) }
+                                        .joinToString(", "),
                                     style = MaterialTheme.typography.bodySmall,
                                     maxLines = 1,
                                 )
@@ -191,7 +194,7 @@ private fun Centered(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
-/** SCIENCE_FICTION → Science fiction. English only until strings move to resources in M3. */
+/** Fallback for a genre the dictionaries don't have yet: SCIENCE_FICTION → Science fiction. */
 internal fun genreLabel(raw: String): String = raw.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
 
 internal fun priceLabel(raw: String): String = when (raw) {

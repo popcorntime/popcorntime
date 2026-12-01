@@ -34,6 +34,16 @@ The login screen only shows the code when the flag is on and Hydra discovery lis
 
 Google sign-in doesn't work inside a WebView, so the fallback path needs an email and password.
 
+## Strings and Countries
+
+Country, language, genre, and price-type names, plus the settings text, come from the desktop dictionaries in `crates/popcorntime-tauri/dictionaries`. The country list comes from `packages/popcorntime-i18n/locales.ts`. After either changes, regenerate:
+
+```bash
+python3 scripts/import_desktop_strings.py
+```
+
+This writes `res/values*/strings_desktop.xml` and `i18n/DesktopStrings.kt`. Don't edit those by hand. CI runs the script with `--check` and fails when they're out of date. TV-only strings live in `res/values/strings.xml` and stay English until they're added to the dictionaries.
+
 ## Release Builds
 
 Release builds read these Gradle properties from `~/.gradle/gradle.properties` or `-P` flags. Never commit them.
@@ -51,6 +61,7 @@ Release builds read these Gradle properties from `~/.gradle/gradle.properties` o
 | Package | What it holds |
 |---|---|
 | `auth` | Hydra client, device code flow, PKCE, Keystore token store, refresh |
-| `data` | Apollo repositories and image URLs |
+| `data` | Apollo repositories, image URLs, and watch links |
+| `i18n` | Generated country list and string lookups |
 | `ui` | Compose for TV screens and ViewModels |
 | `AppContainer` | Manual dependency wiring |

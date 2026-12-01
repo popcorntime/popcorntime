@@ -22,7 +22,6 @@
     <string name="home_error">Couldn\'t load titles.</string>
 
     <string name="nav_search">Search</string>
-    <string name="nav_settings">Settings</string>
     <string name="search_placeholder">Search movies and shows</string>
     <string name="search_hint">Type a title, or use voice search.</string>
     <string name="search_voice">Voice search</string>
@@ -38,5 +37,9 @@
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer %1$d (%2$s)</string>
     <string name="details_cant_open">No app on this TV can open that link.</string>
-    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_providers_error">Couldn\'t load providers.</string>
+    <plurals name="settings_favorites_count">
+        <item quantity="one">%1$d favorite</item>
+        <item quantity="other">%1$d favorites</item>
+    </plurals>
 </resources>

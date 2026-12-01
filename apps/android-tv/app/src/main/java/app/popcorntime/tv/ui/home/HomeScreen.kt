@@ -50,7 +50,7 @@ fun HomeScreen(vm: HomeViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit, o
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Button(onClick = onSearch) { Text(stringResource(R.string.nav_search)) }
-                Button(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
+                Button(onClick = onSettings) { Text(stringResource(R.string.settings_title)) }
             }
             Hero(hero, Modifier.padding(horizontal = Safe.horizontal).height(180.dp))
             when (val s = state) {

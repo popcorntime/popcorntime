@@ -13,6 +13,8 @@ import app.popcorntime.tv.data.repo.Catalog
 import app.popcorntime.tv.data.repo.MediaRepository
 import app.popcorntime.tv.data.repo.PreferencesRepository
 import app.popcorntime.tv.data.repo.PrefsSource
+import app.popcorntime.tv.data.repo.ProviderSource
+import app.popcorntime.tv.data.repo.ProvidersRepository
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.okHttpClient
 import okhttp3.OkHttpClient
@@ -53,6 +55,7 @@ class AppContainer(context: Context) {
 
     val catalog: Catalog = MediaRepository(apollo)
     val preferences: PrefsSource = PreferencesRepository(apollo)
+    val providers: ProviderSource = ProvidersRepository(apollo)
 
     private companion object {
         const val USER_AGENT = "popcorntime-android-tv/" + BuildConfig.VERSION_NAME
