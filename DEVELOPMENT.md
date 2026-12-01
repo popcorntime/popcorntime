@@ -19,6 +19,7 @@ Respect. Grab your terminal, clear some space, and let's get this thing running.
   - [Tokio](#tokio)
 - [Troubleshooting](#troubleshooting)
 - [Building](#building)
+- [Android TV](#android-tv)
 - [Contributing](#contributing)
 - [Internal Notes](#internal-notes)
   - [Icon generation](#icon-generation)
@@ -263,6 +264,27 @@ pnpm tauri build --config crates/popcorntime-tauri/tauri.conf.nightly.json
 ```
 
 This will make an asset similar to our nightly build.
+
+---
+
+## Android TV
+
+The Android TV app lives in [`apps/android-tv`](apps/android-tv). It's a native Kotlin app with Compose for TV, and it doesn't touch the pnpm or Cargo builds. It shares the GraphQL schema from `crates/popcorntime-graphql-client` and the dictionaries from `crates/popcorntime-tauri/dictionaries` with the desktop app.
+
+You'll need JDK 21 and the Android SDK with platform 37 (Android Studio installs it). Open `apps/android-tv` in Android Studio, not the repo root, or build from the terminal:
+
+```bash
+cd apps/android-tv
+./gradlew lint testDebugUnitTest assembleDebug
+```
+
+CI runs the same command, plus a check that the generated strings are current. After you change the dictionaries or `packages/popcorntime-i18n/locales.ts`, regenerate them:
+
+```bash
+python3 apps/android-tv/scripts/import_desktop_strings.py
+```
+
+TV-only text lives in the `tv` section of [`packages/translator/src/en.jsonc`](packages/translator/src/en.jsonc), so `pnpm translate` covers it like desktop text. A tested debug build sits at the repo root as `popcorntime-android-tv-debug.apk`. See the app's [README](apps/android-tv/README.md) for sign-in, onboarding, and the home screen channel, and [RELEASE.md](apps/android-tv/RELEASE.md) for Google Play.
 
 ## Contributing
 
