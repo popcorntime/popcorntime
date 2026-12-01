@@ -23,7 +23,20 @@
 
     <string name="nav_search">Search</string>
     <string name="nav_settings">Settings</string>
-    <string name="search_coming">Search arrives in the next milestone.</string>
-    <string name="details_coming">Title details arrive in the next milestone.</string>
+    <string name="search_placeholder">Search movies and shows</string>
+    <string name="search_hint">Type a title, or use voice search.</string>
+    <string name="search_voice">Voice search</string>
+    <string name="search_no_results">No results for \"%1$s\".</string>
+    <string name="search_error">Couldn\'t load results.</string>
+
+    <string name="details_error">Couldn\'t load this title.</string>
+    <string name="details_like">Like</string>
+    <string name="details_dislike">Dislike</string>
+    <string name="details_reaction_failed">Couldn\'t save that. Try again.</string>
+    <string name="details_where_to_watch">Where to watch</string>
+    <string name="details_no_providers">Not available to stream in your country right now.</string>
+    <string name="details_trailers">Trailers</string>
+    <string name="details_trailer">Trailer %1$d (%2$s)</string>
+    <string name="details_cant_open">No app on this TV can open that link.</string>
     <string name="settings_sign_out">Sign out</string>
 </resources>

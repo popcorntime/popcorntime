@@ -11,6 +11,13 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- Lets the search screen check for a speech recognizer on Android 11 and up. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PopcornApp"
         android:allowBackup="false"

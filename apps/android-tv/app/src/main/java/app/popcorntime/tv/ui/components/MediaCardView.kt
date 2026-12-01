@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -15,12 +16,24 @@ import androidx.tv.material3.Card
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.popcorntime.tv.data.api.Images
-import app.popcorntime.tv.graphql.fragment.MediaCard
+import app.popcorntime.tv.data.model.Title
 import coil.compose.AsyncImage
 
+/** Poster card. The title shows under the poster until the image loads, or if it has none. */
 @Composable
-fun MediaCardView(media: MediaCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(onClick = onClick, modifier = modifier.width(140.dp).aspectRatio(2f / 3f)) {
+fun MediaCardView(
+    media: Title,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFocus: () -> Unit = {},
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .width(140.dp)
+            .aspectRatio(2f / 3f)
+            .onFocusChanged { if (it.isFocused) onFocus() },
+    ) {
         Box(Modifier.fillMaxSize()) {
             Text(
                 media.title,

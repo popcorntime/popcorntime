@@ -18,11 +18,13 @@ import androidx.tv.material3.MaterialTheme
 import app.popcorntime.tv.AppContainer
 import app.popcorntime.tv.auth.Session
 import app.popcorntime.tv.ui.details.DetailsScreen
+import app.popcorntime.tv.ui.details.DetailsViewModel
 import app.popcorntime.tv.ui.home.HomeScreen
 import app.popcorntime.tv.ui.home.HomeViewModel
 import app.popcorntime.tv.ui.login.LoginScreen
 import app.popcorntime.tv.ui.login.LoginViewModel
 import app.popcorntime.tv.ui.search.SearchScreen
+import app.popcorntime.tv.ui.search.SearchViewModel
 import app.popcorntime.tv.ui.settings.SettingsScreen
 
 /** Shows login while signed out, and the main app once tokens exist. */
@@ -48,7 +50,7 @@ private fun MainNav(container: AppContainer) {
     val nav = rememberNavController()
     NavHost(navController = nav, startDestination = "home") {
         composable("home") {
-            val vm: HomeViewModel = viewModel { HomeViewModel(container) }
+            val vm: HomeViewModel = viewModel { HomeViewModel(container.catalog, container.preferences) }
             HomeScreen(
                 vm = vm,
                 onOpen = { id -> nav.navigate("details/$id") },
@@ -56,9 +58,14 @@ private fun MainNav(container: AppContainer) {
                 onSettings = { nav.navigate("settings") },
             )
         }
-        composable("search") { SearchScreen() }
+        composable("search") {
+            val vm: SearchViewModel = viewModel { SearchViewModel(container.catalog, container.preferences) }
+            SearchScreen(vm, onOpen = { id -> nav.navigate("details/$id") })
+        }
         composable("details/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            DetailsScreen(id = entry.arguments?.getInt("id") ?: 0)
+            val id = entry.arguments?.getInt("id") ?: 0
+            val vm: DetailsViewModel = viewModel { DetailsViewModel(id, container.catalog, container.preferences) }
+            DetailsScreen(vm)
         }
         composable("settings") { SettingsScreen(container.sessionManager) }
     }
