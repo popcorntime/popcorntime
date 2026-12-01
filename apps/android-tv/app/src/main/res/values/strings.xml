@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Popcorn Time</string>
+
+    <string name="login_title">Sign in to Popcorn Time</string>
+    <string name="login_code_instructions">On your phone or computer, go to %1$s and enter this code:</string>
+    <string name="login_qr_instructions">Or scan the QR code with your phone.</string>
+    <string name="login_waiting">Waiting for approval…</string>
+    <string name="login_code_expired">The code expired. Getting a new one…</string>
+    <string name="login_on_tv">Sign in on this TV instead</string>
+    <string name="login_web_intro">Sign in with your Popcorn Time email and password. Google sign-in isn\'t available on this screen.</string>
+    <string name="login_start">Sign in</string>
+    <string name="login_denied">Sign-in was canceled. Try again.</string>
+    <string name="login_failed">Sign-in failed. Check your connection and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="loading">Loading…</string>
+
+    <string name="home_top_movies">Top movies</string>
+    <string name="home_top_shows">Top shows</string>
+    <string name="home_new_movies">New movies</string>
+    <string name="home_new_shows">New shows</string>
+    <string name="home_error">Couldn\'t load titles.</string>
+
+    <string name="nav_search">Search</string>
+    <string name="nav_settings">Settings</string>
+    <string name="search_coming">Search arrives in the next milestone.</string>
+    <string name="details_coming">Title details arrive in the next milestone.</string>
+    <string name="settings_sign_out">Sign out</string>
+</resources>

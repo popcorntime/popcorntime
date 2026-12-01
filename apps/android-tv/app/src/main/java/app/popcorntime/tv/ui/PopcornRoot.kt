@@ -1,0 +1,65 @@
+package app.popcorntime.tv.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.tv.material3.MaterialTheme
+import app.popcorntime.tv.AppContainer
+import app.popcorntime.tv.auth.Session
+import app.popcorntime.tv.ui.details.DetailsScreen
+import app.popcorntime.tv.ui.home.HomeScreen
+import app.popcorntime.tv.ui.home.HomeViewModel
+import app.popcorntime.tv.ui.login.LoginScreen
+import app.popcorntime.tv.ui.login.LoginViewModel
+import app.popcorntime.tv.ui.search.SearchScreen
+import app.popcorntime.tv.ui.settings.SettingsScreen
+
+/** Shows login while signed out, and the main app once tokens exist. */
+@Composable
+fun PopcornRoot(container: AppContainer) {
+    LaunchedEffect(Unit) { container.tokenStore.load() }
+    val session by container.tokenStore.session.collectAsStateWithLifecycle()
+
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        when (session) {
+            null -> Unit // Reading the token store; a frame or two at most.
+            Session.SignedOut -> {
+                val vm: LoginViewModel = viewModel { LoginViewModel(container) }
+                LoginScreen(vm)
+            }
+            is Session.SignedIn -> MainNav(container)
+        }
+    }
+}
+
+@Composable
+private fun MainNav(container: AppContainer) {
+    val nav = rememberNavController()
+    NavHost(navController = nav, startDestination = "home") {
+        composable("home") {
+            val vm: HomeViewModel = viewModel { HomeViewModel(container) }
+            HomeScreen(
+                vm = vm,
+                onOpen = { id -> nav.navigate("details/$id") },
+                onSearch = { nav.navigate("search") },
+                onSettings = { nav.navigate("settings") },
+            )
+        }
+        composable("search") { SearchScreen() }
+        composable("details/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+            DetailsScreen(id = entry.arguments?.getInt("id") ?: 0)
+        }
+        composable("settings") { SettingsScreen(container.sessionManager) }
+    }
+}

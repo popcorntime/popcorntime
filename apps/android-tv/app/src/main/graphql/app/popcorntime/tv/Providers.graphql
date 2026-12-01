@@ -1,0 +1,14 @@
+query Providers($country: Country!) {
+	providers(country: $country) {
+		id
+		key
+		name
+		logo
+		favorite
+		weight
+	}
+}
+
+mutation SetFavoriteProvider($country: Country!, $providerKey: String!, $favorite: Boolean!) {
+	setFavoriteProvider(country: $country, providerKey: $providerKey, favorite: $favorite)
+}

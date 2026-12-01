@@ -1,0 +1,17 @@
+query HomeCollection($country: Country!, $language: Language) {
+	homeCollection(country: $country, language: $language) {
+		id
+		topMovies {
+			...MediaCard
+		}
+		topSeries {
+			...MediaCard
+		}
+		newMovies {
+			...MediaCard
+		}
+		newTvshows {
+			...MediaCard
+		}
+	}
+}

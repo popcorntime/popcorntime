@@ -1,0 +1,15 @@
+query Preferences {
+	preferences {
+		userId
+		country
+		language
+	}
+}
+
+mutation UpdatePreferences($country: Country!, $language: Language!) {
+	updatePreferences(country: $country, language: $language) {
+		userId
+		country
+		language
+	}
+}

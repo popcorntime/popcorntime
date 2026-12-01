@@ -1,0 +1,34 @@
+query Media($id: Int!, $country: Country!, $language: Language) {
+	media(by: { id: $id }, country: $country, language: $language) {
+		id
+		kind
+		slug
+		title
+		year
+		overview
+		tagline
+		genres
+		poster
+		backdrop
+		videos {
+			id
+			source
+			videoId
+		}
+		availabilities(country: $country) {
+			providerId
+			providerName
+			logo
+			urlHash
+			pricesType
+		}
+		... on Movie {
+			runtime
+			reaction
+		}
+		... on TVShow {
+			inProduction
+			reaction
+		}
+	}
+}

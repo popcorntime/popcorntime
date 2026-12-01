@@ -1,0 +1,3 @@
+mutation SetReaction($mediaId: Int!, $reaction: UserReactionType) {
+	setReaction(mediaId: $mediaId, reaction: $reaction)
+}

@@ -1,0 +1,25 @@
+query Search(
+	$country: Country!
+	$language: Language
+	$query: String
+	$arguments: SearchArguments
+	$first: Int
+	$after: String
+) {
+	search(
+		country: $country
+		language: $language
+		query: $query
+		arguments: $arguments
+		first: $first
+		after: $after
+	) {
+		pageInfo {
+			hasNextPage
+			endCursor
+		}
+		nodes {
+			...MediaCard
+		}
+	}
+}

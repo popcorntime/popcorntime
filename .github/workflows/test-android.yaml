@@ -1,0 +1,46 @@
+name: Test Android TV
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - ".github/workflows/test-android.yaml"
+      - "apps/android-tv/**"
+      - "crates/popcorntime-graphql-client/gql/schema.graphql"
+  pull_request:
+    paths:
+      - ".github/workflows/test-android.yaml"
+      - "apps/android-tv/**"
+      # Apollo generates code from the shared schema, so an API change can break the TV build.
+      - "crates/popcorntime-graphql-client/gql/schema.graphql"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android-tv
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: lint, test, build
+        run: ./gradlew lint testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-tv-reports
+          path: |
+            apps/android-tv/app/build/reports
+            apps/android-tv/app/build/outputs/apk/debug/*.apk
+          retention-days: 7

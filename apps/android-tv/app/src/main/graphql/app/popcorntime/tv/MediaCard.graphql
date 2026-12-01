@@ -1,0 +1,10 @@
+fragment MediaCard on MediaSearch {
+	id
+	kind
+	slug
+	title
+	year
+	poster
+	backdrop
+	overview
+}
