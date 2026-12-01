@@ -1,77 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The app's text lives in the desktop dictionaries (the "tv" section of
+    packages/translator/src/en.jsonc) and reaches Android through
+    scripts/import_desktop_strings.py. Only what the dictionaries can't hold stays here.
+-->
 <resources>
-    <string name="app_name">Popcorn Time</string>
+    <string name="app_name" translatable="false">Popcorn Time</string>
 
-    <string name="login_title">Sign in to Popcorn Time</string>
-    <string name="login_code_instructions">On your phone or computer, go to %1$s and enter this code:</string>
-    <string name="login_qr_instructions">Or scan the QR code with your phone.</string>
-    <string name="login_waiting">Waiting for approval…</string>
-    <string name="login_code_expired">The code expired. Getting a new one…</string>
-    <string name="login_on_tv">Sign in with email instead</string>
-    <string name="login_use_browser">Use the browser instead</string>
-    <string name="login_use_code">Use a code instead</string>
-    <string name="login_browser_instructions">Finish signing in on the page that opened in your browser. This screen moves on by itself when you\'re done.</string>
-    <string name="login_browser_again">Open the browser again</string>
-    <string name="login_browser_failed">Browser sign-in didn\'t finish. Try another way.</string>
-    <string name="login_web_intro">Sign in with your Popcorn Time email and password. Google sign-in isn\'t available on this screen.</string>
-    <string name="login_start">Sign in</string>
-    <string name="login_denied">Sign-in was canceled. Try again.</string>
-    <string name="login_failed">Sign-in failed. Check your connection and try again.</string>
-    <string name="onboarding_hello">Hello, World.</string>
-    <string name="onboarding_sound">Turn your sound on</string>
-    <string name="onboarding_next">Continue</string>
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_finish">Finish</string>
-    <string name="timeline_planned">Planned</string>
-    <string name="timeline_in_progress">In progress</string>
-    <string name="timeline_completed">Completed</string>
-    <string name="timeline_mobile">Mobile Applications</string>
-    <string name="timeline_mobile_description">Bringing Popcorn Time to your pocket with native apps for iOS and Android.</string>
-    <string name="timeline_tv">Smart TV Applications</string>
-    <string name="timeline_tv_description">Expanding to your living room with native apps for major smart TV platforms.</string>
-    <string name="timeline_local">Local Backend</string>
-    <string name="timeline_local_description">Next up: play your own files, cast to devices, and enjoy offline viewing, built right into Popcorn Time.</string>
-    <string name="timeline_core">Core Data &amp; API</string>
-    <string name="timeline_core_description">Built the Popcorn Time scraper and index streaming links, backed by a solid database and API foundation that will be open-sourced soon.</string>
-    <string name="timeline_alpha">Alpha Desktop</string>
-    <string name="timeline_alpha_description">First public desktop release: stable core, secure updater, solid foundation.</string>
-    <string name="timeline_github">Follow us on GitHub: github.com/popcorntime</string>
-    <string name="tos_unavailable">Read the Terms of Service at popcorntime.app/terms.</string>
-    <string name="settings_on">On</string>
-    <string name="settings_off">Off</string>
-    <string name="guest_sign_in">Sign in</string>
-    <string name="guest_search">Sign in to search movies and shows.</string>
-    <string name="guest_details">Sign in to see where to watch this title, its trailers, and more.</string>
-    <string name="guest_favorites">Sign in to pick your favorite providers.</string>
-    <string name="retry">Try again</string>
-    <string name="loading">Loading…</string>
-
-    <string name="home_top_movies">Top movies</string>
-    <string name="home_top_shows">Top shows</string>
-    <string name="home_new_movies">New movies</string>
-    <string name="home_new_shows">New shows</string>
-    <string name="home_error">Couldn\'t load titles.</string>
-
-    <string name="nav_search">Search</string>
-    <string name="search_placeholder">Search movies and shows</string>
-    <string name="search_hint">Type a title, or use voice search.</string>
-    <string name="search_voice">Voice search</string>
-    <string name="search_no_results">No results for \"%1$s\".</string>
-    <string name="search_error">Couldn\'t load results.</string>
-
-    <string name="details_error">Couldn\'t load this title.</string>
-    <string name="details_like">Like</string>
-    <string name="details_dislike">Dislike</string>
-    <string name="details_reaction_failed">Couldn\'t save that. Try again.</string>
-    <string name="details_where_to_watch">Where to watch</string>
-    <string name="details_no_providers">Not available to stream in your country right now.</string>
-    <string name="details_trailers">Trailers</string>
-    <string name="details_trailer">Trailer %1$d (%2$s)</string>
-    <string name="player_failed">This trailer can\'t play here.</string>
-    <string name="player_open_elsewhere">Open in another app</string>
-    <string name="details_install_provider">Opening Google Play so you can install %1$s.</string>
-    <string name="details_cant_open">No app on this TV can open that link.</string>
-    <string name="settings_providers_error">Couldn\'t load providers.</string>
+    <!-- Plurals: the dictionary format has no plural forms. -->
     <plurals name="settings_favorites_count">
         <item quantity="one">%1$d favorite</item>
         <item quantity="other">%1$d favorites</item>

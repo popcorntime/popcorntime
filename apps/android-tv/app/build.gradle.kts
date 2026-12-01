@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.apollo)
@@ -15,12 +14,12 @@ fun prop(name: String): String? = providers.gradleProperty(name).orNull
 
 android {
     namespace = "app.popcorntime.tv"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "app.popcorntime.tv"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         // CI passes the run number; local builds stay at 1.
         versionCode = prop("popcorntime.versionCode")?.toInt() ?: 1
         versionName = prop("popcorntime.versionName") ?: "0.1.0"
@@ -55,6 +54,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "CLIENT_ID", "\"${prop("popcorntime.tvClientId") ?: devClientId}\"")
             if (prop("popcorntime.signing.storeFile") != null) {
@@ -68,9 +68,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
     sourceSets["main"].assets.srcDir(
         // Desktop's manifesto audio and captions (intro.m4a, intro.vtt), shared rather than copied.
@@ -155,4 +152,11 @@ dependencies {
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// AGP 9 compiles Kotlin itself; this only sets the bytecode target.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -84,6 +85,7 @@ private fun Content(
 ) {
     val d = state.details
     val context = LocalContext.current
+    val resources = LocalResources.current // Follows language changes, unlike the context's.
     val cantOpen = stringResource(R.string.details_cant_open)
     val scope = rememberCoroutineScope()
     // Provider app first (through the resolved address), then Google Play to install it, then a message.
@@ -93,7 +95,7 @@ private fun Content(
             when {
                 context.openUrl(url) -> Unit
                 context.openPlayStoreSearch(option.providerName) ->
-                    Toast.makeText(context, context.getString(R.string.details_install_provider, option.providerName), Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, resources.getString(R.string.details_install_provider, option.providerName), Toast.LENGTH_LONG).show()
                 else -> Toast.makeText(context, cantOpen, Toast.LENGTH_LONG).show()
             }
         }

@@ -94,9 +94,25 @@ def lookup(dictionary: dict, dotted: str) -> str | None:
     return node if isinstance(node, str) else None
 
 
-def android_escape(value: str) -> str:
-    """Escape for <string>: XML entities, Android quoting, and {{name}} -> %1$s."""
+PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*\}\}")
+
+
+def placeholder_order(value: str) -> list[str]:
+    """Placeholder names in the order they first appear."""
     names: list[str] = []
+    for name in PLACEHOLDER.findall(value):
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def android_escape(value: str, order: list[str]) -> str:
+    """Escape for <string>: XML entities, Android quoting, and {{name}} -> %N$s.
+
+    N comes from [order], the English text's order, so a translation that moves a
+    placeholder still gets the right argument.
+    """
+    names = list(order)
 
     def placeholder(match: re.Match) -> str:
         name = match.group(1)
@@ -105,7 +121,7 @@ def android_escape(value: str) -> str:
         return f"%{names.index(name) + 1}$s"
 
     value = value.replace("%", "%%")
-    value = re.sub(r"\{\{\s*(\w+)\s*\}\}", placeholder, value)
+    value = PLACEHOLDER.sub(placeholder, value)
     value = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     value = value.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", "\\n")
     if value.startswith(("@", "?")):
@@ -125,15 +141,19 @@ def resource_keys(locales, english: dict) -> dict[str, str]:
         keys[f"in_country_{country.lower()}"] = f"inCountry.{country.lower()}"
     for lang in sorted({lang for _, _, langs in locales for lang in langs}):
         keys[f"language_{lang}"] = f"language.{lang}"
+    # Text only the TV app uses, kept with desktop's so `pnpm translate` covers it.
+    for key in english.get("tv", {}):
+        keys[re.sub(r"(?<!^)(?=[A-Z])", "_", key).lower()] = f"tv.{key}"
     return keys
 
 
-def strings_xml(keys: dict[str, str], dictionary: dict) -> str:
+def strings_xml(keys: dict[str, str], dictionary: dict, english: dict) -> str:
     lines = ['<?xml version="1.0" encoding="utf-8"?>', HEADER, "<resources>"]
     for name, dotted in keys.items():
         value = lookup(dictionary, dotted)
         if value is not None:
-            lines.append(f'    <string name="{name}">{android_escape(value)}</string>')
+            order = placeholder_order(lookup(english, dotted) or "")
+            lines.append(f'    <string name="{name}">{android_escape(value, order)}</string>')
     lines.append("</resources>")
     return "\n".join(lines) + "\n"
 
@@ -210,14 +230,14 @@ def outputs() -> dict[Path, str]:
     if missing:
         sys.exit(f"English dictionary is missing: {', '.join(missing)}")
 
-    files: dict[Path, str] = {RES / "values/strings_desktop.xml": strings_xml(keys, english)}
+    files: dict[Path, str] = {RES / "values/strings_desktop.xml": strings_xml(keys, english, english)}
     for path in sorted(DICTIONARIES.glob("*.json")):
         lang = path.stem
         if lang == SOURCE_LANG:
             continue
         qualifier = ANDROID_QUALIFIER.get(lang, lang)
         dictionary = json.loads(path.read_text(encoding="utf-8"))
-        files[RES / f"values-{qualifier}/strings_desktop.xml"] = strings_xml(keys, dictionary)
+        files[RES / f"values-{qualifier}/strings_desktop.xml"] = strings_xml(keys, dictionary, english)
     files[KOTLIN] = kotlin_file(locales, keys)
     return files
 

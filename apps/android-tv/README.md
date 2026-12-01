@@ -4,8 +4,10 @@ Native Kotlin app built with Compose for TV. It calls the same GraphQL API and H
 
 ## Requirements
 
-- JDK 17
-- Android SDK with platform 35 (Android Studio installs it)
+- JDK 21
+- Android SDK with platform 37 (Android Studio installs it)
+
+The build uses Gradle 9.9, the Android Gradle Plugin 9.5 (which compiles Kotlin 2.4 itself), and Apollo 5. It compiles against Android 17 (API 37), which current AndroidX libraries require, and targets Android 16 (API 36), Google Play's current requirement.
 
 Open this folder (`apps/android-tv`), not the repo root, in Android Studio. It has its own Gradle wrapper and doesn't touch the pnpm or Cargo builds.
 
@@ -53,7 +55,15 @@ Country, language, genre, and price-type names, plus the settings text, come fro
 python3 scripts/import_desktop_strings.py
 ```
 
-This writes `res/values*/strings_desktop.xml` and `i18n/DesktopStrings.kt`. Don't edit those by hand. CI runs the script with `--check` and fails when they're out of date. TV-only strings live in `res/values/strings.xml` and stay English until they're added to the dictionaries.
+This writes `res/values*/strings_desktop.xml` and `i18n/DesktopStrings.kt`. Don't edit those by hand. CI runs the script with `--check` and fails when they're out of date.
+
+TV-only text lives in the `tv` section of `packages/translator/src/en.jsonc`, with a context comment for the translator, and in `crates/popcorntime-tauri/dictionaries/en.json`. To add or change TV text:
+
+1. Edit both English files.
+2. Run `pnpm translate` from the repo root to translate it into the other 25 languages, as for desktop text. It needs the translator's Google Cloud and OpenAI keys.
+3. Run `python3 scripts/import_desktop_strings.py`.
+
+Until a language is translated, it shows English. Only the app name and plurals, which the dictionary format can't express, stay in `res/values/strings.xml`.
 
 ## Release Builds
 

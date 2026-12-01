@@ -6,8 +6,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import androidx.tvprovider.media.tv.Channel
 import androidx.tvprovider.media.tv.ChannelLogoUtils
 import androidx.tvprovider.media.tv.PreviewProgram
@@ -86,7 +88,7 @@ class TvHomeChannels(private val context: Context) : HomeChannels {
         runCatching { logo()?.let { ChannelLogoUtils.storeChannelLogo(context, id, it) } }
         // The first channel an app adds is shown without asking; this is a no-op after that.
         runCatching { TvContractCompat.requestChannelBrowsable(context, id) }
-        prefs.edit().putLong(KEY_CHANNEL, id).apply()
+        prefs.edit { putLong(KEY_CHANNEL, id) }
         return id
     }
 
@@ -111,7 +113,7 @@ class TvHomeChannels(private val context: Context) : HomeChannels {
 
     private fun logo(): Bitmap? {
         val drawable = ContextCompat.getDrawable(context, R.drawable.ic_launcher_foreground) ?: return null
-        return Bitmap.createBitmap(LOGO_PX, LOGO_PX, Bitmap.Config.ARGB_8888).also {
+        return createBitmap(LOGO_PX, LOGO_PX).also {
             drawable.setBounds(0, 0, LOGO_PX, LOGO_PX)
             drawable.draw(Canvas(it))
         }
@@ -137,7 +139,7 @@ internal fun PreviewProgram.Builder.fill(title: Title): PreviewProgram.Builder =
     title.overview?.let { setDescription(it) }
     title.year?.let { setReleaseDate(it.toString()) }
     Images.card(title.poster)?.let {
-        setPosterArtUri(Uri.parse(it))
+        setPosterArtUri(it.toUri())
         setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_2_3)
     }
     setInternalProviderId(title.id.toString())
@@ -151,7 +153,7 @@ internal fun WatchNextProgram.Builder.fill(title: Title): WatchNextProgram.Build
     title.overview?.let { setDescription(it) }
     title.year?.let { setReleaseDate(it.toString()) }
     Images.card(title.poster)?.let {
-        setPosterArtUri(Uri.parse(it))
+        setPosterArtUri(it.toUri())
         setPosterArtAspectRatio(TvContractCompat.PreviewPrograms.ASPECT_RATIO_2_3)
     }
     setInternalProviderId(title.id.toString())
