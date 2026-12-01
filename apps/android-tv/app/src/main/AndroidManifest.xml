@@ -28,6 +28,16 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PopcornTime">
 
+        <!-- Saves the app language on Android 12 and lower, where the system doesn't. -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
         <activity
             android:name=".MainActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|uiMode"

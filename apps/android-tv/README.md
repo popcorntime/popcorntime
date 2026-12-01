@@ -46,7 +46,9 @@ This writes `res/values*/strings_desktop.xml` and `i18n/DesktopStrings.kt`. Don'
 
 ## Release Builds
 
-Release builds read these Gradle properties from `~/.gradle/gradle.properties` or `-P` flags. Never commit them.
+The **Release Android TV** workflow builds a signed App Bundle and uploads it to a Google Play track. [RELEASE.md](RELEASE.md) has the one-time setup, the store listing, and the checks before each release.
+
+A local release build reads these Gradle properties from `~/.gradle/gradle.properties` or `-P` flags. Never commit them.
 
 | Property | Purpose |
 |---|---|
@@ -55,6 +57,12 @@ Release builds read these Gradle properties from `~/.gradle/gradle.properties` o
 | `popcorntime.signing.storePassword` | Keystore password |
 | `popcorntime.signing.keyAlias` | Key alias |
 | `popcorntime.signing.keyPassword` | Key password |
+| `popcorntime.versionCode` | Version code; CI uses the run number |
+| `popcorntime.versionName` | Version name |
+
+## App Language
+
+The interface follows the account language set in Settings, as on desktop, through AndroidX per-app languages. On Android 13 and up, the language also shows in the system's app language setting.
 
 ## Layout
 

@@ -27,6 +27,7 @@ import app.popcorntime.tv.ui.search.SearchScreen
 import app.popcorntime.tv.ui.search.SearchViewModel
 import app.popcorntime.tv.ui.settings.SettingsScreen
 import app.popcorntime.tv.ui.settings.SettingsViewModel
+import app.popcorntime.tv.i18n.AppLanguage
 import app.popcorntime.tv.i18n.DesktopStrings
 
 /** Shows login while signed out, and the main app once tokens exist. */
@@ -50,6 +51,11 @@ fun PopcornRoot(container: AppContainer) {
 @Composable
 private fun MainNav(container: AppContainer) {
     val nav = rememberNavController()
+    LaunchedEffect(Unit) {
+        // Interface language follows the account: once at sign-in, then after each change in settings.
+        AppLanguage.apply(container.preferences.current().language)
+        container.preferences.updates.collect { AppLanguage.apply(it.language) }
+    }
     NavHost(navController = nav, startDestination = "home") {
         composable("home") {
             val vm: HomeViewModel = viewModel { HomeViewModel(container.catalog, container.preferences) }

@@ -1,0 +1,111 @@
+name: Release Android TV
+
+# Builds a signed App Bundle and, when a Play service account is set up, uploads it
+# to a Google Play testing track. Run it by hand from the Actions tab.
+#
+# Repository secrets:
+#   ANDROID_UPLOAD_KEYSTORE_BASE64   base64 of the upload keystore (.jks)
+#   ANDROID_UPLOAD_KEYSTORE_PASSWORD
+#   ANDROID_UPLOAD_KEY_ALIAS
+#   ANDROID_UPLOAD_KEY_PASSWORD
+#   ANDROID_TV_CLIENT_ID             Hydra client ID registered for the TV app
+#   PLAY_SERVICE_ACCOUNT_JSON        optional; without it the bundle is only attached to the run
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play track
+        type: choice
+        options: [internal, alpha, beta]
+        default: internal
+      version_name:
+        description: Version name shown in the store
+        default: "0.1.0"
+      device_code_login:
+        description: Turn on device code login (needs the Hydra device grant)
+        type: boolean
+        default: false
+      allow_dev_client:
+        description: Build with the public dev client ID when no TV client ID is set (internal testing only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android-tv
+    env:
+      TV_CLIENT_ID: ${{ secrets.ANDROID_TV_CLIENT_ID }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: check client ID
+        if: env.TV_CLIENT_ID == '' && !inputs.allow_dev_client
+        run: |
+          echo "::error::ANDROID_TV_CLIENT_ID isn't set. Register a TV client in Hydra, or rerun with allow_dev_client for an internal build."
+          exit 1
+
+      - name: write upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::ANDROID_UPLOAD_KEYSTORE_BASE64 isn't set."; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - name: lint, test, bundle
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          DEVICE_CODE_LOGIN: ${{ inputs.device_code_login }}
+        run: |
+          client_id=()
+          if [ -n "$TV_CLIENT_ID" ]; then client_id=(-Ppopcorntime.tvClientId="$TV_CLIENT_ID"); fi
+          ./gradlew lint testDebugUnitTest bundleRelease \
+            -Ppopcorntime.signing.storeFile="$RUNNER_TEMP/upload.jks" \
+            -Ppopcorntime.signing.storePassword="$STORE_PASSWORD" \
+            -Ppopcorntime.signing.keyAlias="$KEY_ALIAS" \
+            -Ppopcorntime.signing.keyPassword="$KEY_PASSWORD" \
+            -Ppopcorntime.versionCode="$VERSION_CODE" \
+            -Ppopcorntime.versionName="$VERSION_NAME" \
+            -Ppopcorntime.deviceCodeLogin="$DEVICE_CODE_LOGIN" \
+            "${client_id[@]}"
+
+      - name: remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-tv-${{ inputs.version_name }}-${{ github.run_number }}
+          path: |
+            apps/android-tv/app/build/outputs/bundle/release/app-release.aab
+            apps/android-tv/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+
+      - name: upload to Google Play
+        if: env.PLAY_SERVICE_ACCOUNT_JSON != ''
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.popcorntime.tv
+          releaseFiles: apps/android-tv/app/build/outputs/bundle/release/app-release.aab
+          mappingFile: apps/android-tv/app/build/outputs/mapping/release/mapping.txt
+          track: ${{ inputs.track }}
+          status: completed

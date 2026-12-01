@@ -21,8 +21,9 @@ android {
         applicationId = "app.popcorntime.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes the run number; local builds stay at 1.
+        versionCode = prop("popcorntime.versionCode")?.toInt() ?: 1
+        versionName = prop("popcorntime.versionName") ?: "0.1.0"
 
         buildConfigField("String", "GRAPHQL_SERVER", "\"$graphqlServer\"")
         buildConfigField("String", "AUTH_SERVER", "\"$authServer\"")
@@ -68,6 +69,11 @@ android {
         jvmTarget = "17"
     }
 
+    androidResources {
+        // Lists the app's languages for the system per-app language setting (Android 13+).
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -106,6 +112,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.tv.material)
     implementation(libs.activity.compose)
+    implementation(libs.appcompat)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)
