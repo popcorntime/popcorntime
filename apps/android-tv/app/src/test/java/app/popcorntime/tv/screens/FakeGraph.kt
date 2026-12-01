@@ -5,7 +5,10 @@ import app.popcorntime.tv.auth.DeviceCodeFlow
 import app.popcorntime.tv.auth.FakeOAuthApi
 import app.popcorntime.tv.auth.InMemoryTokenStore
 import app.popcorntime.tv.auth.LoopbackReceiver
+import app.popcorntime.tv.analytics.Analytics
 import app.popcorntime.tv.data.api.LinkResolver
+import app.popcorntime.tv.settings.AppSettings
+import app.popcorntime.tv.settings.InMemorySettingsStore
 import app.popcorntime.tv.auth.SessionManager
 import app.popcorntime.tv.auth.Tokens
 import app.popcorntime.tv.data.model.HomeRows
@@ -25,6 +28,8 @@ class FakeGraph(
     signedIn: Boolean = true,
     override val deviceCodeLogin: Boolean = false,
     private val browser: Boolean = false,
+    /** Launch onboarding already done, as for someone who has used the app before. */
+    onboarded: Boolean = true,
     /** What the browser sends back; never returns by default, like a person still signing in. */
     override val loopback: LoopbackReceiver = LoopbackReceiver { awaitCancellation() },
 ) : AppGraph {
@@ -49,6 +54,8 @@ class FakeGraph(
     override val preferences = FakePrefs(UserPrefs("US", "en"))
     override val providers = FakeProviders()
     override val links = LinkResolver { "https://www.netflix.com/title/80117470" }
+    override val settings = InMemorySettingsStore(AppSettings(onboardingComplete = onboarded, tosAccepted = onboarded))
+    override val analytics = FakeAnalytics()
     override val clientId = "test-client"
 
     val languages = mutableListOf<String>()
@@ -60,4 +67,15 @@ class FakeGraph(
     }
 
     private fun movie(id: Int, title: String) = Title(id, MediaKind.MOVIE, title, 2016, null, null, "Overview of $title")
+}
+
+class FakeAnalytics(override val available: Boolean = true) : Analytics {
+    var isOn = false
+    val screens = mutableListOf<String>()
+    override fun setEnabled(enabled: Boolean) {
+        isOn = enabled
+    }
+    override fun screen(name: String) {
+        screens += name
+    }
 }

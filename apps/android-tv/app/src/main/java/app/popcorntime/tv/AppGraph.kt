@@ -5,10 +5,12 @@ import app.popcorntime.tv.auth.LoopbackReceiver
 import app.popcorntime.tv.auth.OAuthApi
 import app.popcorntime.tv.auth.SessionManager
 import app.popcorntime.tv.auth.TokenStore
+import app.popcorntime.tv.analytics.Analytics
 import app.popcorntime.tv.data.api.LinkResolver
 import app.popcorntime.tv.data.repo.Catalog
 import app.popcorntime.tv.data.repo.PrefsSource
 import app.popcorntime.tv.data.repo.ProviderSource
+import app.popcorntime.tv.settings.SettingsStore
 
 /** Everything the screens need. [AppContainer] is the real one; UI tests pass fakes. */
 interface AppGraph {
@@ -19,6 +21,8 @@ interface AppGraph {
     val preferences: PrefsSource
     val providers: ProviderSource
     val links: LinkResolver
+    val settings: SettingsStore
+    val analytics: Analytics
 
     /** Client ID for the login page. */
     val clientId: String

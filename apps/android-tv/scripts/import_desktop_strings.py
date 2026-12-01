@@ -43,6 +43,30 @@ FIXED_KEYS = {
     "watch_preferences_add": "watchPreferences.add",
     "watch_preferences_remove": "watchPreferences.remove",
     "settings_title": "settings.settings",
+    "settings_analytics": "settings.analytics",
+    "settings_analytics_description": "settings.analytics-description",
+    "onboarding_country_title": "onboardingPreferences.countryTitle",
+    "onboarding_country_description": "onboardingPreferences.countryDescription",
+    "onboarding_language_title": "onboardingPreferences.languageTitle",
+    "onboarding_language_description": "onboardingPreferences.languageDescription",
+    "onboarding_providers_title": "onboardingProviders.title",
+    "onboarding_providers_description": "onboardingProviders.description",
+    "onboarding_providers_popular": "onboardingProviders.category.popular",
+    "onboarding_providers_free": "onboardingProviders.category.free",
+    "onboarding_providers_subscription": "onboardingProviders.category.subscription",
+    "onboarding_providers_all": "onboardingProviders.category.all",
+    "onboarding_providers_skip": "onboardingProviders.skip",
+    "onboarding_providers_continue": "onboardingProviders.continue",
+    "onboarding_favorites_title": "onboardingFavorites.title",
+    "onboarding_favorites_description": "onboardingFavorites.description",
+    "onboarding_favorites_movies": "onboardingFavorites.category.movie",
+    "onboarding_favorites_shows": "onboardingFavorites.category.tv_show",
+    "onboarding_favorites_all": "onboardingFavorites.category.all",
+    "onboarding_favorites_skip": "onboardingFavorites.skip",
+    "onboarding_favorites_continue": "onboardingFavorites.continue",
+    "tos_title": "tos.title",
+    "tos_description": "tos.description",
+    "tos_accept": "tos.accept",
     "sign_out": "menu.signOut",
 }
 
@@ -97,6 +121,8 @@ def resource_keys(locales, english: dict) -> dict[str, str]:
         keys[f"price_type_{price.lower()}"] = f"priceType.{price}"
     for country, _, _ in sorted(locales):
         keys[f"country_{country.lower()}"] = f"country.{country.lower()}"
+    for country, _, _ in sorted(locales):
+        keys[f"in_country_{country.lower()}"] = f"inCountry.{country.lower()}"
     for lang in sorted({lang for _, _, langs in locales for lang in langs}):
         keys[f"language_{lang}"] = f"language.{lang}"
     return keys
@@ -156,6 +182,10 @@ object DesktopStrings {{
 {res_map("language_", lambda s: s)}
     )
 
+    private val inCountries: Map<String, Int> = mapOf(
+{res_map("in_country_", str.upper)}
+    )
+
     fun country(code: String): SupportedCountry? = countries.firstOrNull {{ it.code.equals(code, ignoreCase = true) }}
 
     @StringRes fun genre(raw: String): Int? = genres[raw.uppercase()]
@@ -165,6 +195,9 @@ object DesktopStrings {{
     @StringRes fun countryName(code: String): Int? = countryNames[code.uppercase()]
 
     @StringRes fun languageName(code: String): Int? = languageNames[code.lowercase()]
+
+    /** "in France", for sentences such as the onboarding language description. */
+    @StringRes fun inCountry(code: String): Int? = inCountries[code.uppercase()]
 }}
 """
 

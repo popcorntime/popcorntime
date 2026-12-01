@@ -43,7 +43,14 @@ import kotlinx.coroutines.launch
 import java.text.Collator
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel, session: SessionManager, onSignIn: () -> Unit) {
+fun SettingsScreen(
+    vm: SettingsViewModel,
+    session: SessionManager,
+    onSignIn: () -> Unit,
+    /** Null when the build has no analytics, which hides the setting. */
+    analytics: Boolean? = null,
+    onAnalyticsChange: (Boolean) -> Unit = {},
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val firstFocus = remember { FocusRequester() }
 
@@ -57,7 +64,7 @@ fun SettingsScreen(vm: SettingsViewModel, session: SessionManager, onSignIn: () 
         )
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            SectionList(state, vm, Modifier.width(320.dp).fillMaxHeight(), firstFocus)
+            SectionList(state, vm, Modifier.width(320.dp).fillMaxHeight(), firstFocus, analytics)
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 when (state.section) {
                     SettingsSection.COUNTRY -> CountryList(state, vm)
@@ -67,6 +74,7 @@ fun SettingsScreen(vm: SettingsViewModel, session: SessionManager, onSignIn: () 
                     } else {
                         SignInPrompt(stringResource(R.string.guest_favorites), onSignIn, Modifier)
                     }
+                    SettingsSection.ANALYTICS -> if (analytics != null) AnalyticsSetting(analytics, onAnalyticsChange)
                     SettingsSection.ACCOUNT -> if (vm.signedIn) Account(session) else SignInButton(onSignIn)
                 }
             }
@@ -77,7 +85,7 @@ fun SettingsScreen(vm: SettingsViewModel, session: SessionManager, onSignIn: () 
 
 /** Left pane. Moving focus onto a section shows it on the right. */
 @Composable
-private fun SectionList(state: SettingsUiState, vm: SettingsViewModel, modifier: Modifier, firstFocus: FocusRequester) {
+private fun SectionList(state: SettingsUiState, vm: SettingsViewModel, modifier: Modifier, firstFocus: FocusRequester, analytics: Boolean?) {
     val prefs = state.prefs
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
@@ -101,6 +109,15 @@ private fun SectionList(state: SettingsUiState, vm: SettingsViewModel, modifier:
                 value = if (vm.signedIn) pluralStringResource(R.plurals.settings_favorites_count, state.favoriteCount, state.favoriteCount) else null,
                 selected = state.section == SettingsSection.PROVIDERS,
             ) { vm.show(SettingsSection.PROVIDERS) }
+        }
+        if (analytics != null) {
+            item {
+                SectionItem(
+                    title = stringResource(R.string.settings_analytics),
+                    value = stringResource(if (analytics) R.string.settings_on else R.string.settings_off),
+                    selected = state.section == SettingsSection.ANALYTICS,
+                ) { vm.show(SettingsSection.ANALYTICS) }
+            }
         }
         item {
             SectionItem(
@@ -184,6 +201,18 @@ private fun ProviderList(state: SettingsUiState, vm: SettingsViewModel) {
             }
         }
     }
+}
+
+/** Desktop's analytics switch: anonymous usage data, off until turned on. */
+@Composable
+private fun AnalyticsSetting(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Description(stringResource(R.string.settings_analytics_description))
+    ListItem(
+        selected = enabled,
+        onClick = { onChange(!enabled) },
+        headlineContent = { Text(stringResource(R.string.settings_analytics)) },
+        trailingContent = { Text(stringResource(if (enabled) R.string.settings_on else R.string.settings_off)) },
+    )
 }
 
 @Composable

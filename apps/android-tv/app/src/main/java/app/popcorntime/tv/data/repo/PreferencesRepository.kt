@@ -20,6 +20,9 @@ interface PrefsSource {
     val updates: SharedFlow<UserPrefs>
 
     suspend fun update(prefs: UserPrefs): UserPrefs
+
+    /** False for a signed-in account that never saved preferences: it gets the account onboarding. */
+    suspend fun accountHasPreferences(): Boolean
 }
 
 /**
@@ -49,6 +52,14 @@ class PreferencesRepository(
         }
         // New account with nothing saved yet: keep what the guest picked, else the device locale.
         local.get() ?: fallbackPrefs(Locale.getDefault())
+    }
+
+    override suspend fun accountHasPreferences(): Boolean {
+        if (!isSignedIn()) return true
+        lock.withLock { if (cached != null) return true }
+        val response = runCatching { apollo.query(PreferencesQuery()).execute() }.getOrNull() ?: return true
+        // Only a clear "no preferences" counts; an error isn't a reason to onboard again.
+        return response.data == null || response.data?.preferences != null
     }
 
     override suspend fun update(prefs: UserPrefs): UserPrefs {

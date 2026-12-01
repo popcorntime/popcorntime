@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SettingsSection { COUNTRY, LANGUAGE, PROVIDERS, ACCOUNT }
+enum class SettingsSection { COUNTRY, LANGUAGE, PROVIDERS, ANALYTICS, ACCOUNT }
 
 data class SettingsUiState(
     val prefs: UserPrefs? = null,

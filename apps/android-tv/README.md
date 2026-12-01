@@ -71,6 +71,12 @@ A local release build reads these Gradle properties from `~/.gradle/gradle.prope
 | `popcorntime.versionCode` | Version code; CI uses the run number |
 | `popcorntime.versionName` | Version name |
 
+## Onboarding and Analytics
+
+The app follows desktop's onboarding. First run shows the welcome screen, the narrated manifesto (desktop's `apps/desktop/public/audios`, read straight from there), and the timeline. A new account then goes through preferences, streaming services, favorites, and the Terms of Service from `popcorntime.app/terms`.
+
+Analytics works like desktop's: PostHog, off until the person turns it on in Settings, with no session recording. It needs `-Ppopcorntime.posthogKey=<key>` at build time; without a key, the setting is hidden.
+
 ## App Language
 
 The interface follows the account language set in Settings, as on desktop, through AndroidX per-app languages. On Android 13 and up, the language also shows in the system's app language setting.

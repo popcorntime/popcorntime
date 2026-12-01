@@ -14,6 +14,8 @@ import app.popcorntime.tv.graphql.MediaQuery
 import app.popcorntime.tv.graphql.SearchQuery
 import app.popcorntime.tv.graphql.SetReactionMutation
 import app.popcorntime.tv.graphql.fragment.MediaCard
+import app.popcorntime.tv.graphql.type.SearchArguments
+import app.popcorntime.tv.graphql.type.SortKey
 import app.popcorntime.tv.graphql.type.UserReactionType
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.ApolloResponse
@@ -42,6 +44,8 @@ class MediaRepository(private val apollo: ApolloClient) : Catalog {
         query: String,
         after: String?,
         pageSize: Int,
+        kind: MediaKind?,
+        byPopularity: Boolean,
     ): SearchPage {
         val result = apollo.query(
             SearchQuery(
@@ -50,6 +54,10 @@ class MediaRepository(private val apollo: ApolloClient) : Catalog {
                 query = Optional.present(query),
                 first = Optional.present(pageSize),
                 after = Optional.presentIfNotNull(after),
+                arguments = Optional.presentIfNotNull(
+                    kind?.let { SearchArguments(kind = Optional.present(if (it == MediaKind.SHOW) ApiMediaKind.TV_SHOW else ApiMediaKind.MOVIE)) },
+                ),
+                sortKey = Optional.present(if (byPopularity) SortKey.POSITION else SortKey.ID),
             ),
         ).execute().dataOrThrow().search
         return SearchPage(

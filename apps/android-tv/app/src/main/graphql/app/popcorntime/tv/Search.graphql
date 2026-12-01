@@ -5,6 +5,7 @@ query Search(
 	$arguments: SearchArguments
 	$first: Int
 	$after: String
+	$sortKey: SortKey! = ID
 ) {
 	search(
 		country: $country
@@ -13,6 +14,7 @@ query Search(
 		arguments: $arguments
 		first: $first
 		after: $after
+		sortKey: $sortKey
 	) {
 		pageInfo {
 			hasNextPage

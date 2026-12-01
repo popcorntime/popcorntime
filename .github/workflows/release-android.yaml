@@ -10,6 +10,7 @@ name: Release Android TV
 #   ANDROID_UPLOAD_KEY_PASSWORD
 #   ANDROID_TV_CLIENT_ID             Hydra client ID registered for the TV app
 #   PLAY_SERVICE_ACCOUNT_JSON        optional; without it the bundle is only attached to the run
+#   POSTHOG_KEY                      optional; desktop's PostHog project key. Without it, analytics is off
 
 on:
   workflow_dispatch:
@@ -74,9 +75,11 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: ${{ inputs.version_name }}
           DEVICE_CODE_LOGIN: ${{ inputs.device_code_login }}
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
         run: |
           client_id=()
           if [ -n "$TV_CLIENT_ID" ]; then client_id=(-Ppopcorntime.tvClientId="$TV_CLIENT_ID"); fi
+          if [ -n "$POSTHOG_KEY" ]; then client_id+=(-Ppopcorntime.posthogKey="$POSTHOG_KEY"); fi
           ./gradlew lint testDebugUnitTest bundleRelease \
             -Ppopcorntime.signing.storeFile="$RUNNER_TEMP/upload.jks" \
             -Ppopcorntime.signing.storePassword="$STORE_PASSWORD" \

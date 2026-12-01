@@ -3,6 +3,9 @@ package app.popcorntime.tv
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import app.popcorntime.tv.analytics.Analytics
+import app.popcorntime.tv.analytics.NoAnalytics
+import app.popcorntime.tv.analytics.PostHogAnalytics
 import app.popcorntime.tv.auth.AuthInterceptor
 import app.popcorntime.tv.auth.DeviceCodeFlow
 import app.popcorntime.tv.auth.EncryptedTokenStore
@@ -23,6 +26,8 @@ import app.popcorntime.tv.data.repo.PrefsSource
 import app.popcorntime.tv.data.repo.ProviderSource
 import app.popcorntime.tv.data.repo.ProvidersRepository
 import app.popcorntime.tv.i18n.AppLanguage
+import app.popcorntime.tv.settings.DataStoreSettingsStore
+import app.popcorntime.tv.settings.SettingsStore
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.okHttpClient
 import okhttp3.OkHttpClient
@@ -81,6 +86,9 @@ class AppContainer(private val context: Context) : AppGraph {
     }
     override val providers: ProviderSource = ProvidersRepository(apollo)
     override val links: LinkResolver = HttpLinkResolver(baseHttp)
+    override val settings: SettingsStore = DataStoreSettingsStore(context)
+    override val analytics: Analytics =
+        if (BuildConfig.POSTHOG_KEY.isEmpty()) NoAnalytics else PostHogAnalytics(context, BuildConfig.POSTHOG_KEY, BuildConfig.POSTHOG_HOST)
 
     private companion object {
         const val USER_AGENT = "popcorntime-android-tv/" + BuildConfig.VERSION_NAME

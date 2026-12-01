@@ -29,6 +29,9 @@ android {
         buildConfigField("String", "AUTH_SERVER", "\"$authServer\"")
         // Device code login stays off until the TV client and Hydra device grant are live.
         // Turn it on for a local build with -Ppopcorntime.deviceCodeLogin=true.
+        // Analytics, as on desktop: off unless a PostHog key is set and the person opts in.
+        buildConfigField("String", "POSTHOG_KEY", "\"${prop("popcorntime.posthogKey") ?: ""}\"")
+        buildConfigField("String", "POSTHOG_HOST", "\"${prop("popcorntime.posthogHost") ?: "https://us.i.posthog.com"}\"")
         buildConfigField(
             "boolean",
             "DEVICE_CODE_LOGIN",
@@ -68,6 +71,11 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    sourceSets["main"].assets.srcDir(
+        // Desktop's manifesto audio and captions (intro.m4a, intro.vtt), shared rather than copied.
+        "../../desktop/public/audios",
+    )
 
     androidResources {
         // Lists the app's languages for the system per-app language setting (Android 13+).
@@ -122,6 +130,7 @@ dependencies {
     implementation(libs.tv.material)
     implementation(libs.activity.compose)
     implementation(libs.appcompat)
+    implementation(libs.posthog)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)

@@ -155,6 +155,49 @@ object DesktopStrings {
         "zh" to R.string.language_zh,
     )
 
+    private val inCountries: Map<String, Int> = mapOf(
+        "AE" to R.string.in_country_ae,
+        "AR" to R.string.in_country_ar,
+        "AT" to R.string.in_country_at,
+        "AU" to R.string.in_country_au,
+        "BE" to R.string.in_country_be,
+        "BR" to R.string.in_country_br,
+        "CA" to R.string.in_country_ca,
+        "CH" to R.string.in_country_ch,
+        "CL" to R.string.in_country_cl,
+        "CO" to R.string.in_country_co,
+        "DE" to R.string.in_country_de,
+        "DK" to R.string.in_country_dk,
+        "DZ" to R.string.in_country_dz,
+        "EE" to R.string.in_country_ee,
+        "EG" to R.string.in_country_eg,
+        "ES" to R.string.in_country_es,
+        "FI" to R.string.in_country_fi,
+        "FR" to R.string.in_country_fr,
+        "GB" to R.string.in_country_gb,
+        "GR" to R.string.in_country_gr,
+        "IE" to R.string.in_country_ie,
+        "IL" to R.string.in_country_il,
+        "IN" to R.string.in_country_in,
+        "IT" to R.string.in_country_it,
+        "JP" to R.string.in_country_jp,
+        "MA" to R.string.in_country_ma,
+        "MX" to R.string.in_country_mx,
+        "NL" to R.string.in_country_nl,
+        "NO" to R.string.in_country_no,
+        "NZ" to R.string.in_country_nz,
+        "PL" to R.string.in_country_pl,
+        "PT" to R.string.in_country_pt,
+        "RO" to R.string.in_country_ro,
+        "RS" to R.string.in_country_rs,
+        "RU" to R.string.in_country_ru,
+        "SA" to R.string.in_country_sa,
+        "SE" to R.string.in_country_se,
+        "TR" to R.string.in_country_tr,
+        "TW" to R.string.in_country_tw,
+        "US" to R.string.in_country_us,
+    )
+
     fun country(code: String): SupportedCountry? = countries.firstOrNull { it.code.equals(code, ignoreCase = true) }
 
     @StringRes fun genre(raw: String): Int? = genres[raw.uppercase()]
@@ -164,4 +207,7 @@ object DesktopStrings {
     @StringRes fun countryName(code: String): Int? = countryNames[code.uppercase()]
 
     @StringRes fun languageName(code: String): Int? = languageNames[code.lowercase()]
+
+    /** "in France", for sentences such as the onboarding language description. */
+    @StringRes fun inCountry(code: String): Int? = inCountries[code.uppercase()]
 }

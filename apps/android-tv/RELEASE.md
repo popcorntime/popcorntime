@@ -29,6 +29,7 @@ These are the plan's gate for public testing. Internal testing can start without
     | `ANDROID_UPLOAD_KEY_ALIAS` | `upload` |
     | `ANDROID_UPLOAD_KEY_PASSWORD` | Key password |
     | `ANDROID_TV_CLIENT_ID` | TV client ID from Hydra |
+    | `POSTHOG_KEY` | Optional. Desktop's PostHog project key (`VITE_PUBLIC_POSTHOG_KEY`). Without it, the app has no analytics and hides the setting |
     | `PLAY_SERVICE_ACCOUNT_JSON` | Optional. A service account with release access to the app; without it, download the bundle from the run and upload it by hand |
 
 4. Upload the first bundle by hand. Google Play only accepts API uploads after an app has one release.
@@ -62,6 +63,9 @@ Check by hand on a TV before each release:
 - [ ] Search by typing and by voice, and scroll past the first page
 - [ ] Details opens a provider link and a trailer, and saves a like
 - [ ] Settings changes country and language, and the interface switches language
+- [ ] First run shows the welcome, the manifesto with sound and captions, and the timeline
+- [ ] A new account goes through preferences, providers, favorites, and the terms
+- [ ] A trailer plays in the app, and a provider opens in its own app
 - [ ] Back from Home exits the app
 
 ## Each Release

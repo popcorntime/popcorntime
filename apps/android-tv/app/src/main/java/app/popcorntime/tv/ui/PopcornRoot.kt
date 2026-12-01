@@ -4,7 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.navigation.NavController
+import app.popcorntime.tv.ui.onboarding.AccountOnboarding
+import app.popcorntime.tv.ui.onboarding.LaunchOnboarding
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,12 +48,24 @@ import app.popcorntime.tv.ui.settings.SettingsViewModel
  */
 @Composable
 fun PopcornRoot(graph: AppGraph) {
-    LaunchedEffect(Unit) { graph.tokenStore.load() }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        graph.tokenStore.load()
+        graph.settings.load()
+    }
     val session by graph.tokenStore.session.collectAsStateWithLifecycle()
+    val settings by graph.settings.settings.collectAsStateWithLifecycle()
+    LaunchedEffect(settings?.enableAnalytics) { settings?.let { graph.analytics.setEnabled(it.enableAnalytics) } }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        // Null only while the token store loads: a frame or two.
-        session?.let { MainNav(graph, signedIn = it is Session.SignedIn) }
+        val current = session ?: return@Box // Null only while the stores load: a frame or two.
+        val s = settings ?: return@Box
+        if (!s.onboardingComplete) {
+            // Desktop's first-run screens come before anything else, account or not.
+            LaunchOnboarding(onDone = { scope.launch { graph.settings.update { it.copy(onboardingComplete = true) } } })
+        } else {
+            MainNav(graph, signedIn = current is Session.SignedIn)
+        }
     }
 }
 
@@ -60,6 +78,21 @@ private fun MainNav(graph: AppGraph, signedIn: Boolean) {
         graph.preferences.updates.collect { graph.applyLanguage(it.language) }
     }
     val signIn = { nav.navigate(LOGIN) { launchSingleTop = true } }
+    LaunchedEffect(signedIn) {
+        // A new account goes through desktop's account onboarding once.
+        if (signedIn && !graph.preferences.accountHasPreferences()) {
+            nav.navigate(ACCOUNT_ONBOARDING) { launchSingleTop = true }
+        }
+    }
+    DisposableEffect(nav) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
+            destination.route?.substringBefore('/')?.let(graph.analytics::screen)
+        }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
+    }
+    val scope = rememberCoroutineScope()
+    val analyticsEnabled = graph.settings.settings.collectAsStateWithLifecycle().value?.enableAnalytics ?: false
 
     NavHost(navController = nav, startDestination = HOME) {
         composable(HOME) {
@@ -108,7 +141,19 @@ private fun MainNav(graph: AppGraph, signedIn: Boolean) {
             val vm: SettingsViewModel = viewModel(key = "settings-$signedIn") {
                 SettingsViewModel(graph.preferences, graph.providers, DesktopStrings.countries, signedIn)
             }
-            SettingsScreen(vm, graph.sessionManager, onSignIn = signIn)
+            SettingsScreen(
+                vm = vm,
+                session = graph.sessionManager,
+                onSignIn = signIn,
+                analytics = if (graph.analytics.available) analyticsEnabled else null,
+                onAnalyticsChange = { on -> scope.launch { graph.settings.update { it.copy(enableAnalytics = on) } } },
+            )
+        }
+        composable(ACCOUNT_ONBOARDING) {
+            AccountOnboarding(graph, onDone = {
+                scope.launch { graph.settings.update { it.copy(tosAccepted = true) } }
+                nav.popBackStack(ACCOUNT_ONBOARDING, inclusive = true)
+            })
         }
         composable(LOGIN) {
             if (signedIn) {
@@ -126,4 +171,5 @@ private const val HOME = "home"
 private const val SEARCH = "search"
 private const val SETTINGS = "settings"
 private const val LOGIN = "login"
+private const val ACCOUNT_ONBOARDING = "onboarding"
 

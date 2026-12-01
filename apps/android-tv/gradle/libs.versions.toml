@@ -6,6 +6,7 @@ composeBom = "2024.12.01"
 tvMaterial = "1.0.0"
 activityCompose = "1.9.3"
 appcompat = "1.7.0"
+posthog = "3.77.1"
 lifecycle = "2.8.7"
 navigation = "2.8.5"
 okhttp = "4.12.0"
@@ -26,6 +27,7 @@ compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview"
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
+posthog = { module = "com.posthog:posthog-android", version.ref = "posthog" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
