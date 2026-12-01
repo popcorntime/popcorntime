@@ -1,0 +1,52 @@
+package app.popcorntime.tv.screens
+
+import app.popcorntime.tv.AppGraph
+import app.popcorntime.tv.auth.DeviceCodeFlow
+import app.popcorntime.tv.auth.FakeOAuthApi
+import app.popcorntime.tv.auth.InMemoryTokenStore
+import app.popcorntime.tv.auth.SessionManager
+import app.popcorntime.tv.auth.Tokens
+import app.popcorntime.tv.data.model.HomeRows
+import app.popcorntime.tv.data.model.MediaKind
+import app.popcorntime.tv.data.model.Title
+import app.popcorntime.tv.data.model.WatchOption
+import app.popcorntime.tv.data.repo.UserPrefs
+import app.popcorntime.tv.ui.FakeCatalog
+import app.popcorntime.tv.ui.FakePrefs
+import app.popcorntime.tv.ui.FakeProviders
+
+/** The whole app on fakes: no network, no Keystore. */
+class FakeGraph(
+    signedIn: Boolean = true,
+    override val deviceCodeLogin: Boolean = false,
+) : AppGraph {
+    override val tokenStore = InMemoryTokenStore(if (signedIn) Tokens("access", "refresh") else null)
+    override val oauthApi = FakeOAuthApi()
+    override val sessionManager = SessionManager(tokenStore, oauthApi)
+    override val catalog = FakeCatalog().apply {
+        homeRows = HomeRows(
+            topMovies = listOf(movie(1, "Arrival"), movie(2, "Heat")),
+            topShows = listOf(Title(3, MediaKind.SHOW, "Severance", 2022, null, null, "Office work, split.")),
+            newMovies = emptyList(),
+            newShows = emptyList(),
+        )
+        details = details.copy(
+            title = "Arrival",
+            overview = "A linguist meets visitors.",
+            genres = listOf("SCIENCE_FICTION"),
+            watchOptions = listOf(WatchOption("nfx", "Netflix", null, "hash1", listOf("FLATRATE"))),
+        )
+    }
+    override val preferences = FakePrefs(UserPrefs("US", "en"))
+    override val providers = FakeProviders()
+    override val clientId = "test-client"
+
+    val languages = mutableListOf<String>()
+
+    override fun deviceCodeFlow() = DeviceCodeFlow(oauthApi)
+    override fun applyLanguage(language: String) {
+        languages += language
+    }
+
+    private fun movie(id: Int, title: String) = Title(id, MediaKind.MOVIE, title, 2016, null, null, "Overview of $title")
+}

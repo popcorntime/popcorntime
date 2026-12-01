@@ -12,6 +12,10 @@
     <string name="login_start">Sign in</string>
     <string name="login_denied">Sign-in was canceled. Try again.</string>
     <string name="login_failed">Sign-in failed. Check your connection and try again.</string>
+    <string name="guest_sign_in">Sign in</string>
+    <string name="guest_search">Sign in to search movies and shows.</string>
+    <string name="guest_details">Sign in to see where to watch this title, its trailers, and more.</string>
+    <string name="guest_favorites">Sign in to pick your favorite providers.</string>
     <string name="retry">Try again</string>
     <string name="loading">Loading…</string>
 

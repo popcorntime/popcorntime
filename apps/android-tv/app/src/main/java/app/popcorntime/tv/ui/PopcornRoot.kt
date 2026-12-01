@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -15,8 +16,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.tv.material3.MaterialTheme
-import app.popcorntime.tv.AppContainer
+import app.popcorntime.tv.AppGraph
+import app.popcorntime.tv.R
 import app.popcorntime.tv.auth.Session
+import app.popcorntime.tv.i18n.DesktopStrings
+import app.popcorntime.tv.ui.common.SignInPrompt
 import app.popcorntime.tv.ui.details.DetailsScreen
 import app.popcorntime.tv.ui.details.DetailsViewModel
 import app.popcorntime.tv.ui.home.HomeScreen
@@ -27,59 +31,82 @@ import app.popcorntime.tv.ui.search.SearchScreen
 import app.popcorntime.tv.ui.search.SearchViewModel
 import app.popcorntime.tv.ui.settings.SettingsScreen
 import app.popcorntime.tv.ui.settings.SettingsViewModel
-import app.popcorntime.tv.i18n.AppLanguage
-import app.popcorntime.tv.i18n.DesktopStrings
 
-/** Shows login while signed out, and the main app once tokens exist. */
+/**
+ * Home opens with or without an account. Signing in is optional: the API serves home rows
+ * to anyone, while search, details, and favorites need an account and show a prompt.
+ */
 @Composable
-fun PopcornRoot(container: AppContainer) {
-    LaunchedEffect(Unit) { container.tokenStore.load() }
-    val session by container.tokenStore.session.collectAsStateWithLifecycle()
+fun PopcornRoot(graph: AppGraph) {
+    LaunchedEffect(Unit) { graph.tokenStore.load() }
+    val session by graph.tokenStore.session.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        when (session) {
-            null -> Unit // Reading the token store; a frame or two at most.
-            Session.SignedOut -> {
-                val vm: LoginViewModel = viewModel { LoginViewModel(container) }
-                LoginScreen(vm)
-            }
-            is Session.SignedIn -> MainNav(container)
-        }
+        // Null only while the token store loads: a frame or two.
+        session?.let { MainNav(graph, signedIn = it is Session.SignedIn) }
     }
 }
 
 @Composable
-private fun MainNav(container: AppContainer) {
+private fun MainNav(graph: AppGraph, signedIn: Boolean) {
     val nav = rememberNavController()
-    LaunchedEffect(Unit) {
-        // Interface language follows the account: once at sign-in, then after each change in settings.
-        AppLanguage.apply(container.preferences.current().language)
-        container.preferences.updates.collect { AppLanguage.apply(it.language) }
+    LaunchedEffect(signedIn) {
+        // Interface language follows the account, or the guest's choice: now, then after each change.
+        graph.applyLanguage(graph.preferences.current().language)
+        graph.preferences.updates.collect { graph.applyLanguage(it.language) }
     }
-    NavHost(navController = nav, startDestination = "home") {
-        composable("home") {
-            val vm: HomeViewModel = viewModel { HomeViewModel(container.catalog, container.preferences) }
+    val signIn = { nav.navigate(LOGIN) { launchSingleTop = true } }
+
+    NavHost(navController = nav, startDestination = HOME) {
+        composable(HOME) {
+            // A new ViewModel after sign-in or sign-out, since the account's preferences change the rows.
+            val vm: HomeViewModel = viewModel(key = "home-$signedIn") { HomeViewModel(graph.catalog, graph.preferences) }
             HomeScreen(
                 vm = vm,
+                signedIn = signedIn,
                 onOpen = { id -> nav.navigate("details/$id") },
-                onSearch = { nav.navigate("search") },
-                onSettings = { nav.navigate("settings") },
+                onSearch = { nav.navigate(SEARCH) },
+                onSettings = { nav.navigate(SETTINGS) },
+                onSignIn = signIn,
             )
         }
-        composable("search") {
-            val vm: SearchViewModel = viewModel { SearchViewModel(container.catalog, container.preferences) }
-            SearchScreen(vm, onOpen = { id -> nav.navigate("details/$id") })
+        composable(SEARCH) {
+            if (!signedIn) {
+                SignInPrompt(stringResource(R.string.guest_search), onSignIn = signIn)
+            } else {
+                val vm: SearchViewModel = viewModel { SearchViewModel(graph.catalog, graph.preferences) }
+                SearchScreen(vm, onOpen = { id -> nav.navigate("details/$id") })
+            }
         }
         composable("details/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-            val id = entry.arguments?.getInt("id") ?: 0
-            val vm: DetailsViewModel = viewModel { DetailsViewModel(id, container.catalog, container.preferences) }
-            DetailsScreen(vm)
-        }
-        composable("settings") {
-            val vm: SettingsViewModel = viewModel {
-                SettingsViewModel(container.preferences, container.providers, DesktopStrings.countries)
+            if (!signedIn) {
+                SignInPrompt(stringResource(R.string.guest_details), onSignIn = signIn)
+            } else {
+                val id = entry.arguments?.getInt("id") ?: 0
+                val vm: DetailsViewModel = viewModel(key = "details-$id") { DetailsViewModel(id, graph.catalog, graph.preferences) }
+                DetailsScreen(vm)
             }
-            SettingsScreen(vm, container.sessionManager)
+        }
+        composable(SETTINGS) {
+            val vm: SettingsViewModel = viewModel(key = "settings-$signedIn") {
+                SettingsViewModel(graph.preferences, graph.providers, DesktopStrings.countries, signedIn)
+            }
+            SettingsScreen(vm, graph.sessionManager, onSignIn = signIn)
+        }
+        composable(LOGIN) {
+            if (signedIn) {
+                // Signed in: go back to where the person asked to sign in.
+                LaunchedEffect(Unit) { nav.popBackStack(LOGIN, inclusive = true) }
+            } else {
+                val vm: LoginViewModel = viewModel { LoginViewModel(graph) }
+                LoginScreen(vm)
+            }
         }
     }
 }
+
+private const val HOME = "home"
+private const val SEARCH = "search"
+private const val SETTINGS = "settings"
+private const val LOGIN = "login"
+

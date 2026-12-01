@@ -34,6 +34,8 @@ class SettingsViewModel(
     private val prefs: PrefsSource,
     private val providerSource: ProviderSource,
     val countries: List<SupportedCountry>,
+    /** Guests pick country and language, kept on the TV; favorites need an account. */
+    val signedIn: Boolean = true,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state
@@ -43,7 +45,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val current = prefs.current()
             _state.update { it.copy(prefs = current) }
-            loadProviders(current.country)
+            if (signedIn) loadProviders(current.country)
         }
     }
 
@@ -100,7 +102,7 @@ class SettingsViewModel(
             try {
                 val saved = prefs.update(next)
                 _state.update { it.copy(prefs = saved, saving = false, message = R.string.preferences_saved) }
-                if (reloadProviders) loadProviders(saved.country)
+                if (reloadProviders && signedIn) loadProviders(saved.country)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

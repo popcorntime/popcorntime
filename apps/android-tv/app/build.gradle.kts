@@ -79,6 +79,15 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        // Robolectric UI tests read the app's real resources and manifest.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric downloads its Android image itself; use the same Maven Central mirror.
+            it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+        }
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = false
@@ -128,4 +137,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(composeBom)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

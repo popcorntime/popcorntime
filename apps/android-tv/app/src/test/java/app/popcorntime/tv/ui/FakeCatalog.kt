@@ -46,8 +46,8 @@ class FakeCatalog : Catalog {
         watchOptions = emptyList(), trailers = emptyList(), reaction = null,
     )
 
-    override suspend fun home(country: String, language: String?) =
-        HomeRows(emptyList(), emptyList(), emptyList(), emptyList())
+    var homeRows = HomeRows(emptyList(), emptyList(), emptyList(), emptyList())
+    override suspend fun home(country: String, language: String?) = homeRows
 
     override suspend fun search(country: String, language: String?, query: String, after: String?, pageSize: Int): SearchPage {
         val call = SearchCall(query, after)

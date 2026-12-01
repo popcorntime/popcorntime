@@ -3,8 +3,7 @@ package app.popcorntime.tv.ui.login
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.popcorntime.tv.AppContainer
-import app.popcorntime.tv.BuildConfig
+import app.popcorntime.tv.AppGraph
 import app.popcorntime.tv.R
 import app.popcorntime.tv.auth.DeviceCode
 import app.popcorntime.tv.auth.DeviceLoginState
@@ -31,9 +30,9 @@ data class LoginUiState(
     @StringRes val message: Int? = null,
 )
 
-class LoginViewModel(private val container: AppContainer) : ViewModel() {
-    private val api = container.oauthApi
-    private val session = container.sessionManager
+class LoginViewModel(private val graph: AppGraph) : ViewModel() {
+    private val api = graph.oauthApi
+    private val session = graph.sessionManager
 
     private val _state = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = _state
@@ -43,7 +42,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            deviceSupported = BuildConfig.DEVICE_CODE_LOGIN &&
+            deviceSupported = graph.deviceCodeLogin &&
                 runCatching { api.config().deviceAuthorizationEndpoint != null }.getOrDefault(false)
             if (deviceSupported) startDeviceCode() else showWebIntro()
         }
@@ -53,7 +52,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
         deviceJob?.cancel()
         _state.value = LoginUiState(LoginMode.DeviceCode(null))
         deviceJob = viewModelScope.launch {
-            container.deviceCodeFlow().run().collect { step ->
+            graph.deviceCodeFlow().run().collect { step ->
                 when (step) {
                     DeviceLoginState.Requesting -> Unit
                     is DeviceLoginState.ShowCode -> _state.update {
@@ -85,7 +84,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                 showWebIntro(R.string.login_failed)
                 return@launch
             }
-            val request = PkceRequest.create(config.authorizationEndpoint, BuildConfig.CLIENT_ID)
+            val request = PkceRequest.create(config.authorizationEndpoint, graph.clientId)
             _state.value = LoginUiState(LoginMode.Web(request))
         }
     }

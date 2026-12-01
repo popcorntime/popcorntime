@@ -36,13 +36,14 @@ import app.popcorntime.tv.R
 import app.popcorntime.tv.auth.SessionManager
 import app.popcorntime.tv.data.api.Images
 import app.popcorntime.tv.i18n.DesktopStrings
+import app.popcorntime.tv.ui.common.SignInPrompt
 import app.popcorntime.tv.ui.theme.Safe
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import java.text.Collator
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel, session: SessionManager) {
+fun SettingsScreen(vm: SettingsViewModel, session: SessionManager, onSignIn: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val firstFocus = remember { FocusRequester() }
 
@@ -61,8 +62,12 @@ fun SettingsScreen(vm: SettingsViewModel, session: SessionManager) {
                 when (state.section) {
                     SettingsSection.COUNTRY -> CountryList(state, vm)
                     SettingsSection.LANGUAGE -> LanguageList(state, vm)
-                    SettingsSection.PROVIDERS -> ProviderList(state, vm)
-                    SettingsSection.ACCOUNT -> Account(session)
+                    SettingsSection.PROVIDERS -> if (vm.signedIn) {
+                        ProviderList(state, vm)
+                    } else {
+                        SignInPrompt(stringResource(R.string.guest_favorites), onSignIn, Modifier)
+                    }
+                    SettingsSection.ACCOUNT -> if (vm.signedIn) Account(session) else SignInButton(onSignIn)
                 }
             }
         }
@@ -93,13 +98,13 @@ private fun SectionList(state: SettingsUiState, vm: SettingsViewModel, modifier:
         item {
             SectionItem(
                 title = stringResource(R.string.watch_preferences_title),
-                value = pluralStringResource(R.plurals.settings_favorites_count, state.favoriteCount, state.favoriteCount),
+                value = if (vm.signedIn) pluralStringResource(R.plurals.settings_favorites_count, state.favoriteCount, state.favoriteCount) else null,
                 selected = state.section == SettingsSection.PROVIDERS,
             ) { vm.show(SettingsSection.PROVIDERS) }
         }
         item {
             SectionItem(
-                title = stringResource(R.string.sign_out),
+                title = stringResource(if (vm.signedIn) R.string.sign_out else R.string.guest_sign_in),
                 value = null,
                 selected = state.section == SettingsSection.ACCOUNT,
             ) { vm.show(SettingsSection.ACCOUNT) }
@@ -179,6 +184,11 @@ private fun ProviderList(state: SettingsUiState, vm: SettingsViewModel) {
             }
         }
     }
+}
+
+@Composable
+private fun SignInButton(onSignIn: () -> Unit) {
+    Button(onClick = onSignIn) { Text(stringResource(R.string.guest_sign_in)) }
 }
 
 @Composable

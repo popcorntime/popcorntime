@@ -10,18 +10,20 @@ import app.popcorntime.tv.auth.SessionManager
 import app.popcorntime.tv.auth.TokenAuthenticator
 import app.popcorntime.tv.auth.TokenStore
 import app.popcorntime.tv.data.repo.Catalog
+import app.popcorntime.tv.data.repo.DataStoreLocalPrefs
 import app.popcorntime.tv.data.repo.MediaRepository
 import app.popcorntime.tv.data.repo.PreferencesRepository
 import app.popcorntime.tv.data.repo.PrefsSource
 import app.popcorntime.tv.data.repo.ProviderSource
 import app.popcorntime.tv.data.repo.ProvidersRepository
+import app.popcorntime.tv.i18n.AppLanguage
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.okHttpClient
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 /** Manual dependency wiring. Hilt can replace this once there are more screens. */
-class AppContainer(context: Context) {
+class AppContainer(context: Context) : AppGraph {
     private val baseHttp: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
@@ -30,18 +32,23 @@ class AppContainer(context: Context) {
         }
         .build()
 
-    val tokenStore: TokenStore = EncryptedTokenStore(context)
+    override val tokenStore: TokenStore = EncryptedTokenStore(context)
 
     // OAuth calls never carry the API auth and never follow redirects.
-    val oauthApi: OAuthApi = HydraOAuthApi(
+    override val oauthApi: OAuthApi = HydraOAuthApi(
         http = baseHttp.newBuilder().followRedirects(false).followSslRedirects(false).build(),
         authServer = BuildConfig.AUTH_SERVER,
         clientId = BuildConfig.CLIENT_ID,
     )
 
-    val sessionManager = SessionManager(tokenStore, oauthApi)
+    override val sessionManager = SessionManager(tokenStore, oauthApi)
 
-    fun deviceCodeFlow() = DeviceCodeFlow(oauthApi)
+    override val clientId: String = BuildConfig.CLIENT_ID
+    override val deviceCodeLogin: Boolean = BuildConfig.DEVICE_CODE_LOGIN
+
+    override fun deviceCodeFlow() = DeviceCodeFlow(oauthApi)
+
+    override fun applyLanguage(language: String) = AppLanguage.apply(language)
 
     private val apiHttp: OkHttpClient = baseHttp.newBuilder()
         .addInterceptor(AuthInterceptor(tokenStore))
@@ -53,9 +60,11 @@ class AppContainer(context: Context) {
         .okHttpClient(apiHttp)
         .build()
 
-    val catalog: Catalog = MediaRepository(apollo)
-    val preferences: PrefsSource = PreferencesRepository(apollo)
-    val providers: ProviderSource = ProvidersRepository(apollo)
+    override val catalog: Catalog = MediaRepository(apollo)
+    override val preferences: PrefsSource = PreferencesRepository(apollo, DataStoreLocalPrefs(context)) {
+        tokenStore.current != null
+    }
+    override val providers: ProviderSource = ProvidersRepository(apollo)
 
     private companion object {
         const val USER_AGENT = "popcorntime-android-tv/" + BuildConfig.VERSION_NAME

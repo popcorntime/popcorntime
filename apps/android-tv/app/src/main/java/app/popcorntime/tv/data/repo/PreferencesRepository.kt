@@ -22,28 +22,45 @@ interface PrefsSource {
     suspend fun update(prefs: UserPrefs): UserPrefs
 }
 
-class PreferencesRepository(private val apollo: ApolloClient) : PrefsSource {
+/**
+ * Signed in, preferences live on the account. As a guest, the API refuses `preferences`,
+ * so they're kept on the TV in [local] instead.
+ */
+class PreferencesRepository(
+    private val apollo: ApolloClient,
+    private val local: LocalPrefs,
+    private val isSignedIn: () -> Boolean,
+) : PrefsSource {
     private val lock = Mutex()
     private var cached: UserPrefs? = null
     private val _updates = MutableSharedFlow<UserPrefs>(extraBufferCapacity = 1)
     override val updates: SharedFlow<UserPrefs> = _updates
 
-    /** Cached after the first server answer. A fallback is not cached, so the next screen asks again. */
+    /** Server answers are cached while signed in. Fallbacks aren't, so the next screen asks again. */
     override suspend fun current(): UserPrefs = lock.withLock {
+        if (!isSignedIn()) {
+            cached = null // Another account may sign in next.
+            return local.get() ?: fallbackPrefs(Locale.getDefault())
+        }
         cached?.let { return it }
         val saved = runCatching { apollo.query(PreferencesQuery()).execute().data?.preferences }.getOrNull()
         if (saved != null) {
             return UserPrefs(saved.country, saved.language).also { cached = it }
         }
-        fallbackPrefs(Locale.getDefault())
+        // New account with nothing saved yet: keep what the guest picked, else the device locale.
+        local.get() ?: fallbackPrefs(Locale.getDefault())
     }
 
     override suspend fun update(prefs: UserPrefs): UserPrefs {
-        val response = apollo.mutation(UpdatePreferencesMutation(prefs.country, prefs.language)).execute()
-        val saved = response.data?.updatePreferences
-            ?: throw response.exception ?: IllegalStateException(response.errors?.firstOrNull()?.message ?: "Not saved")
-        val result = UserPrefs(saved.country, saved.language)
-        lock.withLock { cached = result }
+        val result = if (isSignedIn()) {
+            val response = apollo.mutation(UpdatePreferencesMutation(prefs.country, prefs.language)).execute()
+            val saved = response.data?.updatePreferences
+                ?: throw response.exception ?: IllegalStateException(response.errors?.firstOrNull()?.message ?: "Not saved")
+            UserPrefs(saved.country, saved.language).also { lock.withLock { cached = it } }
+        } else {
+            prefs
+        }
+        local.set(result)
         _updates.tryEmit(result)
         return result
     }

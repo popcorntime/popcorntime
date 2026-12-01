@@ -36,7 +36,14 @@ import app.popcorntime.tv.ui.components.MediaCardView
 import app.popcorntime.tv.ui.theme.Safe
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(
+    vm: HomeViewModel,
+    signedIn: Boolean,
+    onOpen: (Int) -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
+    onSignIn: () -> Unit,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     var focused by remember { mutableStateOf<Title?>(null) }
 
@@ -51,6 +58,9 @@ fun HomeScreen(vm: HomeViewModel, onOpen: (Int) -> Unit, onSearch: () -> Unit, o
             ) {
                 Button(onClick = onSearch) { Text(stringResource(R.string.nav_search)) }
                 Button(onClick = onSettings) { Text(stringResource(R.string.settings_title)) }
+                if (!signedIn) {
+                    Button(onClick = onSignIn) { Text(stringResource(R.string.guest_sign_in)) }
+                }
             }
             Hero(hero, Modifier.padding(horizontal = Safe.horizontal).height(180.dp))
             when (val s = state) {

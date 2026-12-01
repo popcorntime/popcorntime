@@ -19,10 +19,12 @@ Install on a TV or emulator with `adb install app/build/outputs/apk/debug/app-de
 
 ## Sign-In
 
+Signing in is optional. The app opens to the home rows for everyone, because the API serves `homeCollection` without a token. Search, title details, likes, and favorite providers need an account, so guests see a sign-in prompt there. A guest's country and language are kept on the TV, and a new account starts with them. [docs/server-requests.md](docs/server-requests.md) asks upstream to open search and details to guests too.
+
 | Path | Status | Needs |
 |---|---|---|
 | In-app login page (Authorization Code with PKCE in a WebView) | Works today | Nothing. Uses the desktop dev client and its registered `http://127.0.0.1:8085/callback` redirect, caught by the WebView |
-| Device code with QR (RFC 8628) | Behind a flag | Hydra device grant, a verification page in the accounts app, and a TV client |
+| Device code with QR (RFC 8628) | Behind a flag | Hydra device grant, a verification page in the accounts app, and a TV client ([docs/server-requests.md](docs/server-requests.md)) |
 
 Turn on device code login for a local build:
 
@@ -33,6 +35,15 @@ Turn on device code login for a local build:
 The login screen only shows the code when the flag is on and Hydra discovery lists `device_authorization_endpoint`. Otherwise it falls back to the login page.
 
 Google sign-in doesn't work inside a WebView, so the fallback path needs an email and password.
+
+## Tests
+
+`./gradlew testDebugUnitTest` runs two kinds of tests on the JVM:
+
+- **Logic:** OAuth flows, token refresh, ViewModels, and the generated strings
+- **Screens:** Robolectric runs the Compose screens on a simulated 1080p TV with fakes from `screens/FakeGraph.kt`. They check the focused control when each screen opens, D-pad movement, guest mode, settings, and right-to-left layout.
+
+The first run downloads Robolectric's Android image (about 200 MB) into `~/.m2`.
 
 ## Strings and Countries
 
