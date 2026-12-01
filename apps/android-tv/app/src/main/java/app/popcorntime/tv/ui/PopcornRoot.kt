@@ -18,7 +18,11 @@ import androidx.navigation.navArgument
 import androidx.tv.material3.MaterialTheme
 import app.popcorntime.tv.AppGraph
 import app.popcorntime.tv.R
+import android.net.Uri
 import app.popcorntime.tv.auth.Session
+import app.popcorntime.tv.data.model.Trailer
+import app.popcorntime.tv.data.model.VideoSource
+import app.popcorntime.tv.ui.player.TrailerPlayer
 import app.popcorntime.tv.i18n.DesktopStrings
 import app.popcorntime.tv.ui.common.SignInPrompt
 import app.popcorntime.tv.ui.details.DetailsScreen
@@ -84,7 +88,20 @@ private fun MainNav(graph: AppGraph, signedIn: Boolean) {
             } else {
                 val id = entry.arguments?.getInt("id") ?: 0
                 val vm: DetailsViewModel = viewModel(key = "details-$id") { DetailsViewModel(id, graph.catalog, graph.preferences) }
-                DetailsScreen(vm)
+                DetailsScreen(
+                    vm = vm,
+                    onTrailer = { t -> nav.navigate("trailer/${t.source.name}/${Uri.encode(t.videoId)}") },
+                    resolveLink = graph.links::resolve,
+                )
+            }
+        }
+        composable("trailer/{source}/{videoId}") { entry ->
+            val source = runCatching { VideoSource.valueOf(entry.arguments?.getString("source").orEmpty()) }.getOrNull()
+            val videoId = entry.arguments?.getString("videoId").orEmpty()
+            if (source == null || videoId.isEmpty()) {
+                LaunchedEffect(Unit) { nav.popBackStack() }
+            } else {
+                TrailerPlayer(Trailer(source, videoId), onClose = { nav.popBackStack() })
             }
         }
         composable(SETTINGS) {

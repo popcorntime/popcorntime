@@ -7,7 +7,12 @@
     <string name="login_qr_instructions">Or scan the QR code with your phone.</string>
     <string name="login_waiting">Waiting for approval…</string>
     <string name="login_code_expired">The code expired. Getting a new one…</string>
-    <string name="login_on_tv">Sign in on this TV instead</string>
+    <string name="login_on_tv">Sign in with email instead</string>
+    <string name="login_use_browser">Use the browser instead</string>
+    <string name="login_use_code">Use a code instead</string>
+    <string name="login_browser_instructions">Finish signing in on the page that opened in your browser. This screen moves on by itself when you\'re done.</string>
+    <string name="login_browser_again">Open the browser again</string>
+    <string name="login_browser_failed">Browser sign-in didn\'t finish. Try another way.</string>
     <string name="login_web_intro">Sign in with your Popcorn Time email and password. Google sign-in isn\'t available on this screen.</string>
     <string name="login_start">Sign in</string>
     <string name="login_denied">Sign-in was canceled. Try again.</string>
@@ -40,6 +45,9 @@
     <string name="details_no_providers">Not available to stream in your country right now.</string>
     <string name="details_trailers">Trailers</string>
     <string name="details_trailer">Trailer %1$d (%2$s)</string>
+    <string name="player_failed">This trailer can\'t play here.</string>
+    <string name="player_open_elsewhere">Open in another app</string>
+    <string name="details_install_provider">Opening Google Play so you can install %1$s.</string>
     <string name="details_cant_open">No app on this TV can open that link.</string>
     <string name="settings_providers_error">Couldn\'t load providers.</string>
     <plurals name="settings_favorites_count">

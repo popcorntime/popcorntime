@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -46,13 +47,20 @@ import app.popcorntime.tv.data.model.Reaction
 import app.popcorntime.tv.data.model.VideoSource
 import app.popcorntime.tv.data.model.WatchOption
 import app.popcorntime.tv.i18n.DesktopStrings
+import app.popcorntime.tv.data.model.Trailer
+import app.popcorntime.tv.ui.common.openPlayStoreSearch
 import app.popcorntime.tv.ui.common.openUrl
 import app.popcorntime.tv.ui.components.Backdrop
 import app.popcorntime.tv.ui.theme.Safe
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 @Composable
-fun DetailsScreen(vm: DetailsViewModel) {
+fun DetailsScreen(
+    vm: DetailsViewModel,
+    onTrailer: (Trailer) -> Unit,
+    resolveLink: suspend (String) -> String,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     when (val s = state) {
         DetailsUiState.Loading -> Centered { Text(stringResource(R.string.loading)) }
@@ -63,16 +71,33 @@ fun DetailsScreen(vm: DetailsViewModel) {
                 Button(onClick = vm::load) { Text(stringResource(R.string.retry)) }
             }
         }
-        is DetailsUiState.Content -> Content(s, onReact = vm::toggle)
+        is DetailsUiState.Content -> Content(s, onReact = vm::toggle, onTrailer = onTrailer, resolveLink = resolveLink)
     }
 }
 
 @Composable
-private fun Content(state: DetailsUiState.Content, onReact: (Reaction) -> Unit) {
+private fun Content(
+    state: DetailsUiState.Content,
+    onReact: (Reaction) -> Unit,
+    onTrailer: (Trailer) -> Unit,
+    resolveLink: suspend (String) -> String,
+) {
     val d = state.details
     val context = LocalContext.current
     val cantOpen = stringResource(R.string.details_cant_open)
-    val open: (String) -> Unit = { url -> if (!context.openUrl(url)) Toast.makeText(context, cantOpen, Toast.LENGTH_LONG).show() }
+    val scope = rememberCoroutineScope()
+    // Provider app first (through the resolved address), then Google Play to install it, then a message.
+    val watch: (WatchOption) -> Unit = { option ->
+        scope.launch {
+            val url = resolveLink(Links.watch(option.urlHash, state.country))
+            when {
+                context.openUrl(url) -> Unit
+                context.openPlayStoreSearch(option.providerName) ->
+                    Toast.makeText(context, context.getString(R.string.details_install_provider, option.providerName), Toast.LENGTH_LONG).show()
+                else -> Toast.makeText(context, cantOpen, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val firstFocus = remember { FocusRequester() }
 
     Box(Modifier.fillMaxSize()) {
@@ -94,14 +119,14 @@ private fun Content(state: DetailsUiState.Content, onReact: (Reaction) -> Unit) 
                     Text(stringResource(R.string.details_reaction_failed), color = MaterialTheme.colorScheme.primary)
                 }
             }
-            item { WatchOptions(d.watchOptions) { open(Links.watch(it.urlHash, state.country)) } }
+            item { WatchOptions(d.watchOptions, onOpen = watch) }
             if (d.trailers.isNotEmpty()) {
                 item {
                     Section(stringResource(R.string.details_trailers)) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             itemsIndexed(d.trailers) { i, trailer ->
                                 val source = if (trailer.source == VideoSource.YOUTUBE) "YouTube" else "Rumble"
-                                OutlinedButton(onClick = { open(Links.trailer(trailer)) }) {
+                                OutlinedButton(onClick = { onTrailer(trailer) }) {
                                     Text(stringResource(R.string.details_trailer, i + 1, source))
                                 }
                             }

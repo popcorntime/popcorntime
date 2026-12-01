@@ -15,3 +15,7 @@ fun Context.openUrl(url: String): Boolean = try {
 } catch (e: ActivityNotFoundException) {
     false
 }
+
+/** Opens Google Play on a search for [appName], so the person can install the provider's app. */
+fun Context.openPlayStoreSearch(appName: String): Boolean =
+    openUrl("market://search?q=${Uri.encode(appName)}&c=apps")

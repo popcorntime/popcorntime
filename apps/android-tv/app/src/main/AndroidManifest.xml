@@ -11,10 +11,16 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
-    <!-- Lets the search screen check for a speech recognizer on Android 11 and up. -->
+    <!-- Package visibility on Android 11 and up: what the app checks for before using it. -->
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <!-- Lets sign-in check for a web browser, as desktop signs in through one. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 

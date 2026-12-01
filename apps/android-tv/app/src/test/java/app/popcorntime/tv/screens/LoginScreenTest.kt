@@ -6,7 +6,10 @@ import app.popcorntime.tv.R
 import app.popcorntime.tv.ui.login.LoginScreen
 import app.popcorntime.tv.ui.login.LoginViewModel
 import app.popcorntime.tv.ui.theme.PopcornTheme
+import android.app.Application
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
 
 class LoginScreenTest : ScreenTest() {
     @Test
@@ -16,6 +19,17 @@ class LoginScreenTest : ScreenTest() {
         waitForText(str(R.string.login_start))
         compose.onNodeWithText(str(R.string.login_start)).assertIsFocused()
         compose.onNodeWithText(str(R.string.login_title)).assertExists()
+    }
+
+    @Test
+    fun `with a browser, sign-in opens the accounts page there, as desktop does`() {
+        val vm = LoginViewModel(FakeGraph(signedIn = false, browser = true))
+        compose.setContent { PopcornTheme { LoginScreen(vm) } }
+        waitForText(str(R.string.login_browser_again))
+        compose.onNodeWithText(str(R.string.login_browser_again)).assertIsFocused()
+        compose.onNodeWithText(str(R.string.login_on_tv)).assertExists()
+        val opened = shadowOf(context as Application).nextStartedActivity
+        assertTrue(opened.dataString!!.startsWith("https://example.test/auth?"))
     }
 
     @Test

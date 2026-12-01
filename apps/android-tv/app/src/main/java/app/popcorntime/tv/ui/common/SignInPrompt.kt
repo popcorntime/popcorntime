@@ -21,16 +21,21 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.popcorntime.tv.R
 
-/** Shown in place of a feature the API only serves to signed-in accounts. */
+/** A message and one action, focused. Mostly in place of features the API only serves to accounts. */
 @Composable
-fun SignInPrompt(message: String, onSignIn: () -> Unit, modifier: Modifier = Modifier) {
+fun SignInPrompt(
+    message: String,
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+    buttonLabel: String = stringResource(R.string.guest_sign_in),
+) {
     val focus = remember { FocusRequester() }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 560.dp)) {
             Text(message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             Button(onClick = onSignIn, modifier = Modifier.focusRequester(focus)) {
-                Text(stringResource(R.string.guest_sign_in))
+                Text(buttonLabel)
             }
         }
     }
